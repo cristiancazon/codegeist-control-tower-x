@@ -21,7 +21,7 @@ Cada tarea entrega código y evidencia en la etapa de implementación. Mantener 
 - Dependencia. Revisar salida de `T009-02`.
 - Entrega. Crear control explícito de ejecución para el proponente PLANNER, guarda condicional de reserva y adaptador Jira con datos mínimos permitidos y estados de resultado.
 - Verificación. Ejecutar [CT009-03](tests.md#ct009-03) y guardar evidencia de [AC009-03](acceptance.md#ac009-03).
-- Estado. Creación explícita de PED-121 por el proponente `PLANNER` verificada en PED development. En staging, dos confirmaciones concurrentes reservaron una sola creación. La revocación real de `Create Issues` requiere un espacio Jira que permita retirarlo a una sola cuenta de ensayo.
+- Estado. Creación explícita de PED-121 por el proponente `PLANNER` verificada en PED development. En staging, dos confirmaciones concurrentes reservaron una sola creación. En PED QA, retirar `Create Issues` después de la aprobación produjo un único rechazo auditado y cero incidencias. La denegación a un ejecutor distinto se verificó en pruebas automatizadas.
 
 ### T009-04 · Reconciliación y auditoría
 

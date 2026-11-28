@@ -14,7 +14,7 @@ Cada tarea entrega código y evidencia en la etapa de implementación. Mantener 
 - Dependencia. Revisar salida de `T010-01`.
 - Entrega. Ensayar en sitio comparable, corregir accesos y documentar las instrucciones verificadas.
 - Verificación. Ejecutar [CT010-02](tests.md#ct010-02) y guardar evidencia de [AC010-02](acceptance.md#ac010-02).
-- Estado. Forge staging se instaló en un sitio Jira nuevo. Una cuenta de prueba distinta de la instaladora cargó y publicó los 120 ítems sintéticos en PED con acceso limitado. Quedan pendientes el recorrido de aprobación y revocación y la validación del enlace para el jurado.
+- Estado. Forge staging se instaló en un sitio Jira nuevo. Una cuenta de prueba distinta de la instaladora cargó y publicó los 120 ítems sintéticos en PED con acceso limitado. El ensayo sin Rovo verificó S2, la aprobación por otra cuenta y el rechazo de escritura tras revocar el permiso. Quedan pendientes el recorrido con Rovo habilitado, la comprobación del proyecto de control y la validación del enlace para el jurado.
 
 ### T010-03 · Ensayo y evidencia
 
