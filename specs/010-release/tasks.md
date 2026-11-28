@@ -7,7 +7,7 @@ Cada tarea entrega código y evidencia en la etapa de implementación. Mantener 
 - Dependencia. Dependencias declaradas del spec.
 - Entrega. Preparar checklist de entrega, resumen de cambios y matriz de riesgos.
 - Verificación. Ejecutar [CT010-01](tests.md#ct010-01) y guardar evidencia de [AC010-01](acceptance.md#ac010-01).
-- Estado. Candidato técnico `50121f8` reconstruido en CI y verificado en staging. Reglas contrastadas. El recorrido de aprobación y creación ya tiene evidencia en Forge development.
+- Estado. La revisión integrada `fe5e795` aprobó 157 pruebas y se desplegó con autorización como Forge producción **2.0.0**. El recorrido de aprobación y creación tiene evidencia en Forge development y los fallos controlados tienen evidencia en staging.
 
 ### T010-02 · Instalación como jurado
 
@@ -28,6 +28,6 @@ Cada tarea entrega código y evidencia en la etapa de implementación. Mantener 
 - Dependencia. Revisar salida de `T010-03`.
 - Entrega. Publicar únicamente con autorización aplicable. Revisar el acceso de jurado y los campos del portal antes de enviar.
 - Verificación. Ejecutar [CT010-04](tests.md#ct010-04) y guardar evidencia de [AC010-04](acceptance.md#ac010-04).
-- Estado. Pendiente de la validación de accesos, la autorización de producción y el envío por la persona responsable.
+- Estado. Completo el despliegue autorizado de producción. El enlace requiere las URLs públicas de soporte y privacidad en Developer Console. Quedan pendientes los controles de privacidad, la validación de instalación y el envío por la persona responsable.
 
 [Plan](plan.md) · [Plantilla de tarea](../../docs/templates/TASK.md).
