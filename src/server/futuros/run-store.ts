@@ -21,7 +21,7 @@ export type RunRecord = {
   scenarioId: string;
   snapshotId: string;
   retryOfId: string | null;
-  requestedBy: string;
+  requestedBy: string | null;
   requestHash: string;
   seed: string;
   sampleCount: number;
@@ -41,8 +41,8 @@ export type RunRecord = {
 };
 
 export type NewRun = Pick<RunRecord,
-  'projectId' | 'scenarioId' | 'snapshotId' | 'requestedBy' | 'requestHash' | 'seed' | 'sampleCount' | 'inputHash'
-> & { idempotencyKey: string; retryOfId?: string };
+  'projectId' | 'scenarioId' | 'snapshotId' | 'requestHash' | 'seed' | 'sampleCount' | 'inputHash'
+> & { requestedBy: string; idempotencyKey: string; retryOfId?: string };
 export type RunLease = { run: RunRecord; owner: string; fence: string };
 export type RunBatch = { batchIndex: number; firstSample: number; sampleCount: number; hash: string; samplesJcs: string };
 export type RunPrediction = { metricCode: string; subjectId: string; unitCode: string; summaryJcs: string; evidenceJcs: string };
@@ -56,7 +56,7 @@ export class RunStoreError extends Error {
 
 type RunRow = {
   id: string; project_id: string; scenario_id: string; snapshot_id: string; retry_of_id: string | null;
-  requested_by: string; request_hash: string; seed_hex: string; sample_count: number; materialized_count: number;
+  requested_by: string | null; request_hash: string; seed_hex: string; sample_count: number; materialized_count: number;
   model_version: string; engine_build: string; rng_version: string; input_hash: string; status: RunStatus;
   created_at: string; started_at: string | null; deadline_at: string; finished_at: string | null;
   result_hash: string | null; result_manifest_jcs: string | null; error_code: string | null; fence_text: string;
@@ -197,13 +197,13 @@ export function createRunStore(query: typeof executeSql = executeSql) {
   }
 
   async function expireRuns(): Promise<void> {
-    const rows = await query<{ id: string; project_id: string; requested_by: string }>(
+    const rows = await query<{ id: string; project_id: string; requested_by: string | null }>(
       `SELECT id, project_id, requested_by FROM ctx_simulation_run
        WHERE status IN ('QUEUED', 'RUNNING') AND deadline_at <= UTC_TIMESTAMP(3)
        ORDER BY deadline_at, id LIMIT ${sweepLimit}`, [],
     );
     for (const row of rows) {
-      await expireRun(row.project_id, row.id, row.requested_by);
+      if (row.requested_by !== null) await expireRun(row.project_id, row.id, row.requested_by);
     }
   }
 

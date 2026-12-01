@@ -19,7 +19,7 @@ type FailureClass = 'DEFINITE' | 'UNCERTAIN';
 
 export type DecisionRow = {
   id: string; project_id: string; recommendation_id: string | null; supersedes_id: string | null;
-  revision: number; status: DecisionStatus; proposed_by: string; approved_by: string | null;
+  revision: number; status: DecisionStatus; proposed_by: string | null; approved_by: string | null;
   executor_id: string | null; reviewed_by: string | null; review_reason: string | null; reconciled_by: string | null;
   proposed_at: string; reviewed_at: string | null; approved_at: string | null; expires_at: string | null;
   action_code: string; payload_jcs: string; payload_hash: string; approved_revision: number | null;
@@ -27,6 +27,7 @@ export type DecisionRow = {
   attempt_count: number; execution_started_at: string | null; execution_finished_at: string | null; applied_at: string | null;
   external_issue_id: string | null; external_issue_key: string | null; last_error_code: string | null;
   failure_class: FailureClass | null; idempotency_key: string; request_hash: string; updated_at: string;
+  privacy_redacted: boolean;
 };
 
 export type DecisionAuditRow = {
@@ -59,7 +60,7 @@ const decisionColumns = `id, project_id, recommendation_id, supersedes_id, revis
   action_code, payload_jcs, payload_hash, approved_revision, approved_payload_hash, correlation_key, execution_token,
   attempt_count, CAST(execution_started_at AS CHAR) AS execution_started_at,
   CAST(execution_finished_at AS CHAR) AS execution_finished_at, CAST(applied_at AS CHAR) AS applied_at,
-  external_issue_id, external_issue_key, last_error_code, failure_class, idempotency_key, request_hash,
+  external_issue_id, external_issue_key, last_error_code, failure_class, idempotency_key, request_hash, privacy_redacted,
   CAST(updated_at AS CHAR) AS updated_at`;
 
 function utc(value: string): string;
@@ -76,7 +77,8 @@ function sqlTimestamp(iso: string) {
 
 function asDecision(row: DecisionRow): DecisionRow {
   return {
-    ...row, proposed_at: utc(row.proposed_at), reviewed_at: utc(row.reviewed_at), approved_at: utc(row.approved_at),
+    ...row, privacy_redacted: Number(row.privacy_redacted) === 1,
+    proposed_at: utc(row.proposed_at), reviewed_at: utc(row.reviewed_at), approved_at: utc(row.approved_at),
     expires_at: utc(row.expires_at), execution_started_at: utc(row.execution_started_at),
     execution_finished_at: utc(row.execution_finished_at), applied_at: utc(row.applied_at), updated_at: utc(row.updated_at),
   };
@@ -127,7 +129,7 @@ function auditEvents(row: DecisionRow): AuditEvent[] {
   return events;
 }
 
-const scopedReference = 'id = ? AND project_id = ? AND revision = ? AND payload_hash = ?';
+const scopedReference = 'id = ? AND project_id = ? AND revision = ? AND payload_hash = ? AND privacy_redacted = 0';
 const executionReference = 'id = ? AND project_id = ? AND execution_token = ? AND proposed_by = ? AND executor_id = ?';
 const activeProject = `EXISTS (SELECT 1 FROM ctx_project p WHERE p.id = ctx_decision.project_id
   AND p.status = 'ACTIVE' AND p.data_mode = 'DEMO')`;
@@ -169,6 +171,7 @@ export function createDecisionStore(query: typeof executeSql = executeSql) {
   }
 
   async function repairAudit(row: DecisionRow): Promise<void> {
+    if (row.privacy_redacted || row.proposed_by === null) return;
     for (const event of auditEvents(row)) {
       const actorKind = event.actor === null ? 'SYSTEM' : 'USER';
       const origin = event.actor === null ? 'SYSTEM' : 'UI';

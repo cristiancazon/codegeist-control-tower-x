@@ -25,7 +25,7 @@ const statusLabels: Record<HealthStatus, string> = {
   UNAVAILABLE: 'No disponible',
 };
 
-function ForgeConnection() {
+function ForgeConnection({ onDemoComplete }: { onDemoComplete: () => void }) {
   const [attempt, setAttempt] = useState(0);
   const [check, setCheck] = useState<HealthCheck>({ state: 'loading' });
 
@@ -94,7 +94,7 @@ function ForgeConnection() {
         </div>
         {retryable && <button type="button" onClick={retry}>Reintentar</button>}
       </section>
-      {response?.ok && response.data.status === 'READY' && <><IntegrationsPanel /><DemoBootstrap /></>}
+      {response?.ok && response.data.status === 'READY' && <><IntegrationsPanel /><DemoBootstrap onComplete={onDemoComplete} /></>}
     </>
   );
 }
@@ -102,6 +102,7 @@ function ForgeConnection() {
 function App() {
   const [hasOpenedTools, setHasOpenedTools] = useState(false);
   const [route, setRoute] = useState<ProjectRoute>({ view: 'overview' });
+  const [fixtureRevision, setFixtureRevision] = useState(0);
   const [target, setTarget] = useState<OperationsTarget>();
   const history = useRef<Awaited<ReturnType<typeof view.createHistory>>>(null);
   const operationsNavigation = useRef<HTMLButtonElement>(null);
@@ -142,7 +143,8 @@ function App() {
         <button type="button" aria-current={route.view === 'decisions' ? 'page' : undefined}
           onClick={() => navigate({ view: 'decisions' })}>Decisiones</button>
       </nav>
-      {route.view === 'overview' && <OverviewDashboard onOpenLogistics={(code) => openOperations({ section: 'logistics', code })} />}
+      {route.view === 'overview' && <OverviewDashboard key={fixtureRevision}
+        onOpenLogistics={(code) => openOperations({ section: 'logistics', code })} />}
       {route.view === 'operations' && <OperationsDashboard initialTarget={target} />}
       {route.view === 'futuros' && <FuturosRunner focusedRunId={route.runId}
         onFocusRun={(runId) => navigate({ view: 'futuros', runId })}
@@ -156,7 +158,7 @@ function App() {
         }
       }}>
         <summary>Estado de la instalación</summary>
-        {hasOpenedTools && <ForgeConnection />}
+        {hasOpenedTools && <ForgeConnection onDemoComplete={() => setFixtureRevision((current) => current + 1)} />}
       </details>
     </main>
   );

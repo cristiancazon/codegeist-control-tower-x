@@ -1,57 +1,51 @@
 import { randomUUID } from 'node:crypto';
-import { getAppContext } from '@forge/api';
+import { getAppContext, NeedsAuthenticationError } from '@forge/api';
 import type { DecisionsResult } from '../../shared/decisions';
 import { isConfiguredDemoProject, isConfiguredEvaluationProject, readDemoActor } from '../data/bootstrap/demo-access';
 import { demoProjectKey, fixture } from '../data/bootstrap/fixture';
+import { readInstallationDemoProfile } from '../data/bootstrap/installation';
+import { readImport } from '../data/bootstrap/store';
 import { createForgeJiraProjectAdapter } from '../data/jira';
 import { isDateOnly, isJiraId, isRecord } from '../data/jira/normalize';
 import { enqueue } from '../data/migration-events';
 import { executeSql } from '../data/sql/client';
-import { DECISIONS_SCHEMA_VERSION, isSchemaReady } from '../data/sql/migrations';
+import { PRIVACY_SCHEMA_VERSION, isSchemaReady } from '../data/sql/migrations';
 import { getProjectAccess } from '../data/sql/projects';
 import { authorizeDecisionEvidence, readDecisionRun } from '../futuros/resolvers';
 import { confirmFuturosVisibility } from '../futuros/snapshot';
 import { readVisibleJiraIssues } from '../overview/resolvers';
+import { hasReviewerHistory } from './reviewer-pairing';
 import { createDecisionResolvers, DecisionFailure } from './resolvers';
 import { decisionStore } from './store';
 
 const s2 = fixture.scenarios.find(({ code }) => code === 'S2')!;
 
-function demoTarget(context: unknown) {
+async function demoTarget(context: unknown) {
   const actor = readDemoActor(context);
   if (!actor) throw new DecisionFailure('AUTH_REQUIRED');
   const project = isRecord(context) && isRecord(context.extension) ? context.extension.project : undefined;
   const cloudId = process.env.CTX_DEMO_CLOUD_ID;
   const jiraProjectId = process.env.CTX_DEMO_JIRA_PROJECT_ID;
   const issueTypeId = process.env.CTX_DECISIONS_ISSUE_TYPE_ID;
-  if (!isRecord(context) || !isRecord(project) || !isJiraId(project.id) || !cloudId || !isJiraId(issueTypeId) ||
-      context.installContext !== `ari:cloud:jira::site/${cloudId}`) {
-    throw new DecisionFailure('DISABLED');
+  if (isRecord(context) && isRecord(project) && isJiraId(project.id) && cloudId && isJiraId(issueTypeId) &&
+      context.installContext === `ari:cloud:jira::site/${cloudId}`) {
+    const runtime = getAppContext();
+    if (isConfiguredDemoProject(runtime, project.id, { cloudId, jiraProjectId }) ||
+        isConfiguredEvaluationProject(runtime, project.id, { cloudId, jiraProjectId, enabled: process.env.CTX_EVALUATION_DEMO_ENABLED })) {
+      return { actor, jiraProjectId: project.id, issueTypeId, paired: false,
+        reviewerAccountId: process.env.CTX_DEMO_APPROVER_ACCOUNT_ID };
+    }
   }
-  const runtime = getAppContext();
-  if (!isConfiguredDemoProject(runtime, project.id, { cloudId, jiraProjectId }) &&
-      !isConfiguredEvaluationProject(runtime, project.id, { cloudId, jiraProjectId, enabled: process.env.CTX_EVALUATION_DEMO_ENABLED })) {
-    throw new DecisionFailure('DISABLED');
-  }
-  return { actor, jiraProjectId: project.id, issueTypeId };
+  const profile = await readInstallationDemoProfile(context);
+  if (!profile) throw new DecisionFailure('DISABLED');
+  return { actor, ...profile, paired: true };
 }
 
 async function ensureTables() {
-  if (!await isSchemaReady(DECISIONS_SCHEMA_VERSION)) {
+  if (!await isSchemaReady(PRIVACY_SCHEMA_VERSION)) {
     await enqueue();
     throw new DecisionFailure('SCHEMA_PENDING');
   }
-}
-
-async function canActivateApprover(actor: string, jiraProjectId: string) {
-  if (process.env.CTX_DEMO_APPROVER_ACCOUNT_ID !== actor) return false;
-  const rows = await executeSql<{ role_code: string }>(
-    `SELECT r.role_code FROM ctx_project_role r JOIN ctx_project p ON p.id = r.project_id
-     WHERE p.id = ? AND p.jira_project_id = ? AND r.account_id = ? AND r.role_code IN ('APPROVER', 'PLANNER', 'ADMIN')`,
-    [fixture.project.id, jiraProjectId, actor],
-  );
-  // A prior APPROVER grant (including revocation) or a planner/admin account closes self-enrollment.
-  return rows.length === 0;
 }
 
 export async function activateDemoApprover(request: { payload?: unknown; context?: unknown }): Promise<DecisionsResult<{ granted: true }>> {
@@ -61,15 +55,20 @@ export async function activateDemoApprover(request: { payload?: unknown; context
     return { ok: false, error: { code: 'INVALID_REQUEST', message: 'Confirmá la activación en esta cuenta.', retryable: false }, requestId };
   }
   try {
-    const { actor, jiraProjectId } = demoTarget(context);
+    const { actor, jiraProjectId, reviewerAccountId, paired } = await demoTarget(context);
     const jira = createForgeJiraProjectAdapter(context);
     await jira.assertBrowsePermission();
     await ensureTables();
-    if (!await canActivateApprover(actor, jiraProjectId)) throw new DecisionFailure('FORBIDDEN');
+    if (reviewerAccountId !== actor || await hasReviewerHistory(actor, jiraProjectId)) throw new DecisionFailure('FORBIDDEN');
     const coverage = await readVisibleJiraIssues(jira);
     if (coverage.state !== 'READY' || !coverage.issues || !await confirmFuturosVisibility(fixture.project.id, jiraProjectId, coverage.issues)) {
       throw new DecisionFailure('FORBIDDEN');
     }
+    const grantedBy = paired ? (await readImport(fixture.project.id, jiraProjectId))?.owner_account_id : actor;
+    if (!grantedBy || (paired && grantedBy === actor)) throw new DecisionFailure('FORBIDDEN');
+    const binding = paired ? `AND EXISTS (SELECT 1 FROM ctx_demo_setup s JOIN ctx_fixture_import i ON i.project_id = s.project_id
+      WHERE s.project_id = p.id AND s.jira_project_id = p.jira_project_id AND s.reviewer_account_id = ?
+        AND i.owner_account_id = ? AND i.state = 'COMPLETE')` : '';
     await executeSql(
       `INSERT INTO ctx_project_role (project_id, account_id, role_code, granted_by, granted_at)
        SELECT p.id, ?, roles.role_code, ?, UTC_TIMESTAMP(3)
@@ -77,13 +76,15 @@ export async function activateDemoApprover(request: { payload?: unknown; context
        WHERE p.id = ? AND p.jira_project_id = ? AND p.data_mode = 'DEMO' AND p.status = 'ACTIVE'
          AND NOT EXISTS (SELECT 1 FROM ctx_project_role r WHERE r.project_id = p.id AND r.account_id = ?
            AND r.role_code IN ('APPROVER', 'PLANNER', 'ADMIN'))
+         ${binding}
        ON DUPLICATE KEY UPDATE role_code = ctx_project_role.role_code`,
-      [actor, actor, fixture.project.id, jiraProjectId, actor],
+      [actor, grantedBy, fixture.project.id, jiraProjectId, actor, ...(paired ? [actor, grantedBy] : [])],
     );
     const access = await getProjectAccess(jiraProjectId, actor);
     if (access?.projectId !== fixture.project.id || !access.roles.includes('APPROVER')) throw new DecisionFailure('FORBIDDEN');
     return { ok: true, data: { granted: true }, requestId };
   } catch (error) {
+    if (error instanceof NeedsAuthenticationError) throw error;
     const code = error instanceof DecisionFailure ? error.code : 'UNAVAILABLE';
     console.info(JSON.stringify({ operation: 'decisions.activateDemoApprover', requestId, code }));
     return { ok: false, error: { code, message: 'No se pudo activar el rol de revisión en esta cuenta.',
@@ -95,10 +96,10 @@ export const decisionsResolvers = createDecisionResolvers({
   now: Date.now,
   store: decisionStore,
   async authorize(context) {
-    const target = demoTarget(context);
-    if (process.env.CTX_DEMO_APPROVER_ACCOUNT_ID === target.actor) {
+    const target = await demoTarget(context);
+    if (target.reviewerAccountId === target.actor) {
       await createForgeJiraProjectAdapter(context).assertBrowsePermission();
-      if (await canActivateApprover(target.actor, target.jiraProjectId)) throw new DecisionFailure('APPROVER_SETUP');
+      if (!await hasReviewerHistory(target.actor, target.jiraProjectId)) throw new DecisionFailure('APPROVER_SETUP');
     }
     const scope = await authorizeDecisionEvidence(context);
     await ensureTables();

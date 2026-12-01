@@ -9,6 +9,7 @@ import {
   type FuturosRunCard, type FuturosScenario,
 } from '../../shared/futuros';
 import { isConfiguredDemoProject, isConfiguredEvaluationProject, isConfiguredStagingAdoption, readDemoActor } from '../data/bootstrap/demo-access';
+import { readInstallationDemoProfile } from '../data/bootstrap/installation';
 import { fixture } from '../data/bootstrap/fixture';
 import { createForgeJiraProjectAdapter, JiraBoundaryError } from '../data/jira';
 import { enqueue } from '../data/migration-events';
@@ -64,13 +65,14 @@ function id(value: unknown): string {
   return value;
 }
 
-function isDemoConfiguration(projectId: string, jiraProjectId: string) {
+async function isDemoConfiguration(context: unknown, projectId: string, jiraProjectId: string) {
   if (projectId !== fixture.project.id) return false;
   const runtime = getAppContext();
   const config = { cloudId: process.env.CTX_DEMO_CLOUD_ID, jiraProjectId: process.env.CTX_DEMO_JIRA_PROJECT_ID };
   return isConfiguredDemoProject(runtime, jiraProjectId, config) ||
     isConfiguredEvaluationProject(runtime, jiraProjectId, { ...config, enabled: process.env.CTX_EVALUATION_DEMO_ENABLED }) ||
-    isConfiguredStagingAdoption(runtime, jiraProjectId, { ...config, enabled: process.env.CTX_STAGING_ADOPT_FIXTURE });
+    isConfiguredStagingAdoption(runtime, jiraProjectId, { ...config, enabled: process.env.CTX_STAGING_ADOPT_FIXTURE }) ||
+    (await readInstallationDemoProfile(context))?.jiraProjectId === jiraProjectId;
 }
 
 async function authorize(context: unknown, mode: 'read' | 'start' | 'catalog' | 'configure' | 'decisions') {
@@ -83,7 +85,7 @@ async function authorize(context: unknown, mode: 'read' | 'start' | 'catalog' | 
   const canStart = access.roles.includes('PLANNER');
   const mayRead = canStart || access.roles.includes('VIEWER');
   const mayConfigure = (mode === 'configure' || mode === 'catalog') && access.roles.includes('ADMIN') &&
-    isDemoConfiguration(access.projectId, jira.projectId);
+    await isDemoConfiguration(context, access.projectId, jira.projectId);
   if ((mode === 'start' && !canStart) || (mode === 'read' && !mayRead) ||
       (mode === 'decisions' && !mayRead && !access.roles.includes('APPROVER')) ||
       (mode === 'configure' && !mayConfigure) || (mode === 'catalog' && !mayRead && !mayConfigure)) {
@@ -231,7 +233,7 @@ export const listScenarios = (request: Request) => protect<FuturosCatalog>(FUTUR
       ORDER BY r.created_at DESC, r.id LIMIT 15`, [projectId]);
   return {
     scenarios, canStart, canConfigureDemoPlanner: mayConfigure && !canStart, jiraProjectId,
-    ...(canStart && isStagingFuturosBenchmark() && isDemoConfiguration(projectId, jiraProjectId)
+    ...(canStart && isStagingFuturosBenchmark() && await isDemoConfiguration(request.context, projectId, jiraProjectId)
       ? { stagingTiming: true } : {}),
     runs: history.map((row) => runCard({ id: row.id, scenarioId: row.scenario_id, status: row.status,
       sampleCount: row.sample_count, seed: row.seed_hex, createdAt: row.created_at.replace(' ', 'T') + 'Z' })),

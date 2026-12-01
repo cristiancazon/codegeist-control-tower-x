@@ -14,6 +14,7 @@
 | ADR-010 | Aplicada en development | Exponer a Agent X cinco acciones de lectura con identidad de Forge, comprobación de acceso vigente y proyección explícita de procedencia | SDD-007 / AC007-01 a AC007-04 |
 | ADR-011 | Aplicada en development | Observar capacidades de la instalación con la cuenta activa y exigir opt-in por fuente | SDD-008 / AC008-01 a AC008-04 |
 | ADR-012 | Verificada en development | Congelar la propuesta y reservar la creación de Jira tras una aprobación por una cuenta distinta | SDD-009 / AC009-01 a AC009-04 |
+| ADR-013 | Implementada en el candidato | Vincular el perfil de evaluación a un proyecto vacío por instalación Forge con confirmación del administrador Jira | SDD-010 / AC010-02 |
 
 Para cada nueva ADR, registrar fecha, estado, contexto, decisión, alternativas evaluadas, consecuencias, mitigaciones, condición para revisarla, fuentes oficiales y criterios SDD afectados. Enlazar el registro desde el spec que adopta la decisión.
 
@@ -50,3 +51,7 @@ El 26 de noviembre de 2026 se incorporó una matriz de integración al perfil Ji
 ### ADR-012 · Propuesta versionada y conciliación Jira
 
 El 27 de noviembre de 2026 se eligió un registro inmutable de propuesta con revisión y SHA-256. La aprobación conserva el motivo y la cuenta revisora. La reserva SQL exige la cuenta proponente, la revisión aprobada, vigencia, roles activos y el contador visto al confirmar. El contador impide que una solicitud atrasada active un reintento después de un rechazo definitivo. Se evaluó reintentar automáticamente tras un timeout. Se adoptó la conciliación explícita porque la búsqueda de Jira puede tardar en reflejar una creación y una respuesta perdida deja incierto el resultado. El perfil admite una propuesta nueva cuando cambia el texto. Revisar concurrencia y recuperación antes de cambiar el destino o ampliar el perfil de distribución. [Diseño y fuentes oficiales](../../specs/009-decisions/plan.md#perfil-de-demostración) · [Casos de prueba](../../specs/009-decisions/tests.md).
+
+### ADR-013 · Evaluación por instalación y privacidad
+
+El 29 de noviembre de 2026 se incorporó un vínculo de evaluación por instalación para los sitios independientes del jurado. El perfil original exige actualizar variables Forge por cada destino. El nuevo perfil permite vincular un único PED dedicado desde Jira, tras comprobar el contexto del sitio, los permisos de la cuenta y el plan de carga. Un código temporal solicitado por la otra cuenta y confirmado por el titular permite designar al revisor. Forge SQL conserva el vínculo y evita asignaciones concurrentes. El reporte de privacidad se ejecuta por instalación y procesa las solicitudes de Atlassian manteniendo el marcador de cualquier creación de resultado incierto. Reevaluar estos controles con el enlace real, una instalación fresca y la verificación del alcance antes de publicar el recorrido. [Perfil de evaluación](../../specs/010-release/plan.md#perfil-de-evaluación) · [Forge SQL](https://developer.atlassian.com/platform/forge/storage-reference/sql/) · [Privacidad en Forge](https://developer.atlassian.com/platform/forge/user-privacy-guidelines/).

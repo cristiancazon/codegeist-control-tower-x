@@ -109,6 +109,9 @@
 .dec-history li span { margin-inline-start: 0.55rem; color: var(--dec-muted); }
 .dec-history p { margin: 0.3rem 0 0; }
 .dec-review .dec-actions, .dec-confirm .dec-actions { margin-block-start: 0.65rem; }
+.dec-pair-code { max-inline-size: 20rem; }
+.dec-pair-code input { font-family: ui-monospace, monospace; }
+.dec-pairing .dec-form > .dec-field { max-inline-size: 20rem; }
 .dec-problem { color: var(--ds-text-danger, #ae2e24); background: var(--ds-background-danger, #ffeceb); }
 .dec-problem p { margin: 0 0 0.35rem; }
 .dec-notice:empty { display: none; }

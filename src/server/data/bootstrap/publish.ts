@@ -19,7 +19,8 @@ export async function publish(event: AsyncEvent<{ jiraProjectId: string }>) {
   if (!current || current.fixture_hash !== fixtureHash || current.state !== 'IMPORTING') {
     return;
   }
-  if (!await isProjectAdmin(projectId, current.owner_account_id)) {
+  const owner = current.owner_account_id;
+  if (!owner || !await isProjectAdmin(projectId, owner)) {
     console.warn(JSON.stringify({ operation: 'demo.publish', code: 'FORBIDDEN' }));
     return;
   }
@@ -31,7 +32,7 @@ export async function publish(event: AsyncEvent<{ jiraProjectId: string }>) {
   if (issues.length !== fixture.workPackages.length) {
     throw new Error('Fixture publication is missing Jira mappings');
   }
-  await persistPatagoniaFixture({ fixture, jiraProjectId, ownerAccountId: current.owner_account_id, issues });
-  await activateProject(projectId, jiraProjectId, current.owner_account_id, fixtureHash);
+  await persistPatagoniaFixture({ fixture, jiraProjectId, ownerAccountId: owner, issues });
+  await activateProject(projectId, jiraProjectId, owner, fixtureHash);
   console.info(JSON.stringify({ operation: 'demo.publish', code: 'COMPLETE', mapped: issues.length }));
 }

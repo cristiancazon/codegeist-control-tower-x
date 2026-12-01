@@ -7,6 +7,11 @@ export const DECISIONS_REJECT = 'decisions.reject';
 export const DECISIONS_EXECUTE = 'decisions.execute';
 export const DECISIONS_RECONCILE = 'decisions.reconcile';
 export const DECISIONS_ACTIVATE_APPROVER = 'decisions.activateDemoApprover';
+export const DECISIONS_PAIR_STATE = 'decisions.reviewerState';
+export const DECISIONS_PAIR_REQUEST = 'decisions.requestReviewer';
+export const DECISIONS_PAIR_ASSIGN = 'decisions.assignReviewer';
+
+export type ReviewerPairState = 'OFF' | 'REQUEST' | 'ASSIGN' | 'ACTIVATE' | 'READY';
 
 export type DecisionStatus = 'PROPOSED' | 'APPROVED' | 'REJECTED' | 'EXECUTING' | 'APPLIED' | 'FAILED' |
   'RECONCILIATION_REQUIRED' | 'EXPIRED';

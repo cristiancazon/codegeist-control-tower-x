@@ -35,6 +35,7 @@ function harness(post: 'ok' | 'lost' | 'fail-once' = 'ok') {
       .replace(/UNIQUE KEY \w+/g, 'UNIQUE').replace(/,\s*\)\s*$/g, ')'));
   }
   for (const [, statement] of decisionMigrations) db.exec(statement.replace('IF NOT EXISTS ', ''));
+  db.exec('ALTER TABLE ctx_decision ADD COLUMN privacy_redacted INTEGER NOT NULL DEFAULT 0');
   db.prepare(`INSERT INTO ctx_project (id, code, name, jira_project_id, jira_project_key, time_zone, currency, data_mode, status, version, updated_at)
     VALUES (?, 'PED', 'Patagonia', '10202', 'PED', 'UTC', 'USD', 'DEMO', 'ACTIVE', 1, db_now())`).run(projectId);
   const grant = db.prepare(`INSERT INTO ctx_project_role (project_id, account_id, role_code, granted_by, granted_at)
@@ -88,6 +89,7 @@ function harness(post: 'ok' | 'lost' | 'fail-once' = 'ok') {
     },
   });
   const revokeReview = () => db.prepare("UPDATE ctx_project_role SET revoked_at = db_now() WHERE account_id = 'reviewer'").run();
+  const redactProposal = (id: string) => db.prepare('UPDATE ctx_decision SET privacy_redacted = 1 WHERE id = ?').run(id);
   function pauseNextEvidence() {
     let resume = () => {};
     const continuation = new Promise<void>((resolve) => { resume = resolve; });
@@ -99,7 +101,7 @@ function harness(post: 'ok' | 'lost' | 'fail-once' = 'ok') {
     });
     return { waiting, resume };
   }
-  return { resolvers, posts: () => posts, revokeReview, pauseNextEvidence, showIssue: () => { reconciliationVisible = true; },
+  return { resolvers, posts: () => posts, revokeReview, redactProposal, pauseNextEvidence, showIssue: () => { reconciliationVisible = true; },
     advance: (ms: number) => { now += ms; }, close: () => db.close() };
 }
 
@@ -212,6 +214,23 @@ test('CT009-04 never repeats a POST when the response is lost and resolves throu
   assert.equal(posts(), 1);
   assert.equal(applied.issueKey, issue.key);
   assert.ok(applied.activity.some(({ event }) => event === 'reconciled'));
+});
+
+test('CT009-04 keeps an uncertain creation fenced after privacy redaction', async (t) => {
+  const { resolvers: r, posts, redactProposal, showIssue, close } = harness('lost');
+  t.after(close);
+  const proposed = data(await r[DECISIONS_PROPOSE]({ context: 'planner', payload: proposal }));
+  const approved = data(await r[DECISIONS_APPROVE]({ context: 'reviewer', payload: { ...ref(proposed), reason: 'Revisado.' } }));
+  const uncertain = data(await r[DECISIONS_EXECUTE]({ context: 'planner', payload: execution(approved) }));
+  redactProposal(uncertain.id);
+  showIssue();
+  const archived = data(await r[DECISIONS_GET]({ context: 'planner', payload: { decisionId: uncertain.id } }));
+  assert.equal(archived.status, 'RECONCILIATION_REQUIRED');
+  assert.equal(archived.attemptCount, 1);
+  assert.equal(archived.canReconcile, false);
+  assert.equal(errorCode(await r[DECISIONS_RECONCILE]({ context: 'planner', payload: ref(archived) })), 'CONFLICT');
+  assert.equal(errorCode(await r[DECISIONS_EXECUTE]({ context: 'planner', payload: execution(archived) })), 'CONFLICT');
+  assert.equal(posts(), 1);
 });
 
 test('CT009-02 rejection and elapsed approval are terminal for execution', async (t) => {

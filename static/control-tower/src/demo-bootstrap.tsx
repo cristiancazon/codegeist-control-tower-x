@@ -1,10 +1,10 @@
 import { makeInvoke } from '@forge/bridge';
 import { useEffect, useRef, useState } from 'react';
-import { DEMO_APPLY, DEMO_PREVIEW, type DemoProgress, type DemoResponse } from '../../../src/shared/demo';
+import { DEMO_APPLY, DEMO_PREVIEW, type DemoApplyInput, type DemoProgress, type DemoResponse } from '../../../src/shared/demo';
 
 const invoke = makeInvoke<{
   [DEMO_PREVIEW]: () => DemoResponse;
-  [DEMO_APPLY]: (input: { fixtureHash: string }) => DemoResponse;
+  [DEMO_APPLY]: (input: DemoApplyInput) => DemoResponse;
 }>();
 
 const labels: Record<DemoProgress['state'], string> = {
@@ -15,10 +15,11 @@ const labels: Record<DemoProgress['state'], string> = {
   REVIEW: 'Pendiente de conciliación',
 };
 
-export function DemoBootstrap() {
+export function DemoBootstrap({ onComplete }: { onComplete: () => void }) {
   const [progress, setProgress] = useState<DemoProgress>();
   const [error, setError] = useState<string>();
   const [confirmed, setConfirmed] = useState(false);
+  const [installationConsent, setInstallationConsent] = useState(false);
   const [busy, setBusy] = useState<'inspect' | 'apply'>();
   const [retryAt, setRetryAt] = useState<number>();
   const stopped = useRef(false);
@@ -44,13 +45,18 @@ export function DemoBootstrap() {
     setError(failure.message);
   }
 
+  function updateProgress(next: DemoProgress) {
+    if (next.state === 'COMPLETE' && progress?.state !== 'COMPLETE') onComplete();
+    setProgress(next);
+  }
+
   async function inspect() {
     setError(undefined);
     setBusy('inspect');
     try {
       const result = await invoke(DEMO_PREVIEW);
       if (result.ok) {
-        setProgress(result.data);
+        updateProgress(result.data);
       } else {
         showError(result.error);
       }
@@ -62,7 +68,7 @@ export function DemoBootstrap() {
   }
 
   async function apply() {
-    if (!progress || !confirmed || busy || retryAt !== undefined) {
+    if (!progress || !confirmed || (progress.requiresInstallationConsent && !installationConsent) || busy || retryAt !== undefined) {
       return;
     }
     setError(undefined);
@@ -73,13 +79,16 @@ export function DemoBootstrap() {
       // Bounded chunks preserve Jira's active-user authority for each write.
       const maxRequests = previous.issuesTotal + 1;
       for (let index = 0; index < maxRequests && !stopped.current; index += 1) {
-        const result = await invoke(DEMO_APPLY, { fixtureHash: previous.fixtureHash });
+        const result = await invoke(DEMO_APPLY, {
+          fixtureHash: previous.fixtureHash,
+          ...(previous.requiresInstallationConsent && installationConsent ? { installationConsent: true } : {}),
+        });
         if (!result.ok) {
           showError(result.error);
           break;
         }
         const current = result.data;
-        setProgress(current);
+        updateProgress(current);
         if (current.state !== 'IMPORTING' || current.issuesMapped <= previous.issuesMapped) {
           break;
         }
@@ -94,7 +103,8 @@ export function DemoBootstrap() {
 
   const completed = progress?.state === 'COMPLETE';
   const adopting = progress?.mode === 'ADOPT_EXISTING';
-  const canApply = progress && !completed && confirmed && !busy && retryAt === undefined;
+  const canApply = progress && !completed && confirmed && (!progress.requiresInstallationConsent || installationConsent) &&
+    !busy && retryAt === undefined;
   return (
     <section className="connection demo-bootstrap" aria-labelledby="demo-heading">
       <h2 id="demo-heading">Datos de demostración</h2>
@@ -113,7 +123,12 @@ export function DemoBootstrap() {
         {error && <p className="message-error">{error}</p>}
         {retryAt !== undefined && <p>Podés reintentar cuando termine la espera indicada por Jira.</p>}
       </div>
-      {!!progress && !completed && (
+      {!!progress && !completed && <>
+        {progress.requiresInstallationConsent && <label className="demo-confirm">
+          <input type="checkbox" checked={installationConsent} disabled={!!busy}
+            onChange={(event) => setInstallationConsent(event.target.checked)} />
+          Confirmo que PED está dedicado a esta demostración y autorizo configurar esta instalación.
+        </label>}
         <label className="demo-confirm">
           <input
             type="checkbox" checked={confirmed} disabled={!!busy}
@@ -123,7 +138,7 @@ export function DemoBootstrap() {
             ? `Autorizo vincular en staging los ${progress.issuesTotal} ítems sintéticos existentes de ${progress.jiraProjectKey}.`
             : `Autorizo la carga de ${progress.issuesTotal} ítems sintéticos en ${progress.jiraProjectKey}.`}
         </label>
-      )}
+      </>}
       <div className="demo-actions">
         <button type="button" disabled={!!busy || retryAt !== undefined} onClick={() => void inspect()}>
           {progress ? 'Actualizar estado' : 'Ver plan de carga'}

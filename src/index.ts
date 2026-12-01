@@ -4,7 +4,8 @@ import { createHealthResolver } from './server/health';
 import { HEALTH_OPERATION } from './shared/health';
 import { INTEGRATIONS_GET } from './shared/integrations';
 import { activateDemoApprover, decisionsResolvers } from './server/decisions/forge';
-import { DECISIONS_ACTIVATE_APPROVER } from './shared/decisions';
+import { DECISIONS_ACTIVATE_APPROVER, DECISIONS_PAIR_ASSIGN, DECISIONS_PAIR_REQUEST, DECISIONS_PAIR_STATE } from './shared/decisions';
+import { assignReviewerPair, requestReviewerPair, reviewerPairState } from './server/decisions/reviewer-pairing';
 import { forgeIntegrationsResolver } from './server/integrations/forge';
 import { DEMO_APPLY, DEMO_PREVIEW } from './shared/demo';
 import { applyDemo, previewDemo } from './server/data/bootstrap/resolvers';
@@ -46,5 +47,8 @@ resolver.define(FUTUROS_COMPARE, compareRuns);
 resolver.define(FUTUROS_GRANT, grantDemoPlanner);
 for (const [operation, resolve] of Object.entries(decisionsResolvers)) resolver.define(operation, resolve);
 resolver.define(DECISIONS_ACTIVATE_APPROVER, activateDemoApprover);
+resolver.define(DECISIONS_PAIR_STATE, reviewerPairState);
+resolver.define(DECISIONS_PAIR_REQUEST, requestReviewerPair);
+resolver.define(DECISIONS_PAIR_ASSIGN, assignReviewerPair);
 
 export const handler = resolver.getDefinitions();

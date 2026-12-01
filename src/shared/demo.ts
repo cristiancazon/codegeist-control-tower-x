@@ -1,6 +1,8 @@
 export const DEMO_PREVIEW = 'demo.preview';
 export const DEMO_APPLY = 'demo.apply';
 
+export type DemoApplyInput = { fixtureHash: string; installationConsent?: true };
+
 export type DemoProgress = {
   jiraProjectKey: string;
   fixtureName: string;
@@ -13,6 +15,7 @@ export type DemoProgress = {
   historicalPeriods: number;
   state: 'NOT_STARTED' | 'IMPORTING' | 'PUBLISHING' | 'COMPLETE' | 'REVIEW';
   mode?: 'ADOPT_EXISTING';
+  requiresInstallationConsent?: true;
   firstIssueKey?: string;
 };
 

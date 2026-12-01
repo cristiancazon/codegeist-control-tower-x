@@ -11,6 +11,11 @@ import { isSchemaReady } from '../sql/migrations';
 import { readExistingFixture } from './adoption';
 import { isConfiguredDemoProject, isConfiguredEvaluationProject, isConfiguredStagingAdoption, readDemoActor } from './demo-access';
 import { demoProjectKey, fixture, fixtureHash } from './fixture';
+import {
+  hasConflictingInstallationDemoSetup, installationDemoContext, installationDemoProjectName,
+  readInstallationDemoSetup, reserveInstallationDemoSetup, type InstallationDemoContext,
+} from './installation';
+import { INSTALLATION_DEMO_SCHEMA_VERSION } from './installation-schema';
 import { enqueueFixturePublish } from './publish';
 import { advanceFixtureReconciliation } from './reconciliation';
 import {
@@ -51,7 +56,9 @@ async function authorize(context: unknown) {
   const evaluation = isConfiguredEvaluationProject(runtime, jira.projectId, {
     ...config, enabled: process.env.CTX_EVALUATION_DEMO_ENABLED,
   });
-  if (!adopt && !evaluation && !isConfiguredDemoProject(runtime, jira.projectId, config)) {
+  const legacy = adopt || evaluation || isConfiguredDemoProject(runtime, jira.projectId, config);
+  const installation = legacy ? undefined : installationDemoContext(context, () => runtime);
+  if (!legacy && !installation) {
     throw new DemoError('FORBIDDEN', 'La carga solo está habilitada para PED en el sitio Jira de demostración.');
   }
   if (adopt) {
@@ -69,11 +76,17 @@ async function authorize(context: unknown) {
   if (project.key !== demoProjectKey) {
     throw new DemoError('FORBIDDEN', 'La carga está disponible únicamente en el espacio de prueba PED.');
   }
-  if (!await isSchemaReady()) {
+  if (installation && project.name !== installationDemoProjectName) {
+    throw new DemoError('FORBIDDEN', `La carga requiere un proyecto de prueba PED llamado «${installationDemoProjectName}».`);
+  }
+  if (!await isSchemaReady(installation ? INSTALLATION_DEMO_SCHEMA_VERSION : undefined)) {
     await enqueueSchema();
     throw new DemoError('SCHEMA_PENDING', 'Forge está preparando las tablas. Volvé a consultar en unos minutos.');
   }
-  return { actor, jira, ...access };
+  if (installation && await hasConflictingInstallationDemoSetup(installation)) {
+    throw new DemoError('CONFLICT', 'Esta instalación ya está vinculada a otro proyecto de demostración.');
+  }
+  return { actor, jira, ...access, installation };
 }
 
 function checkImport(row: ImportRow | undefined, actor: string) {
@@ -84,6 +97,7 @@ function checkImport(row: ImportRow | undefined, actor: string) {
 
 function describe(
   row: ImportRow | undefined, tickets: TicketRow[], firstIssueKey?: string, mode?: 'ADOPT_EXISTING' | 'CREATE',
+  requiresInstallationConsent = false,
 ): DemoProgress {
   const done = tickets.filter((ticket) => ticket.state === 'DONE');
   let state: DemoProgress['state'] = 'NOT_STARTED';
@@ -104,7 +118,29 @@ function describe(
     contractors: fixture.contractors.length, historicalPeriods: 24,
     state, ...(firstIssueKey ? { firstIssueKey } : {}),
     ...(mode === 'ADOPT_EXISTING' ? { mode } : {}),
+    ...(requiresInstallationConsent ? { requiresInstallationConsent: true } : {}),
   };
+}
+
+async function verifyInstallationSetup(scope: InstallationDemoContext, jira: JiraProjectAdapter,
+  current: ImportRow | undefined, metadata: JiraTaskCreateMetadata) {
+  if (metadata.requiresDueDate) {
+    throw new DemoError('CONFLICT', 'El tipo Tarea necesita admitir la creación de correctivos con fecha de vencimiento opcional.');
+  }
+  const setup = await readInstallationDemoSetup(scope);
+  if (setup) {
+    if (setup.issueTypeId !== metadata.issueTypeId || setup.ownerAccountId !== scope.actor) {
+      throw new DemoError('CONFLICT', 'Cambió el tipo de incidencia o la cuenta a cargo de esta instalación.');
+    }
+    return;
+  }
+  if (current && current.state !== 'LOADING') {
+    throw new DemoError('CONFLICT', 'La carga existente no tiene una configuración de evaluación compatible.');
+  }
+  const existing = await jira.searchWorkItemsGet({ pageSize: 1 });
+  if (existing.items.length || existing.nextPageToken !== null) {
+    throw new DemoError('CONFLICT', 'Antes de la primera carga, este proyecto de demostración debe estar vacío para tu cuenta.');
+  }
 }
 
 async function readVisibleAnchor(jira: JiraProjectAdapter, tickets: TicketRow[]) {
@@ -202,7 +238,7 @@ async function preview(request: Request): Promise<DemoProgress> {
     throw new DemoError('VALIDATION_ERROR', 'La vista previa no admite parámetros.');
   }
   const access = await authorize(context);
-  const { actor, jira, project, mode } = access;
+  const { actor, jira, project, mode, installation } = access;
   const current = await readImport(projectId, project.id);
   checkImport(current, actor);
   if (current && current.state !== 'LOADING' && !await isProjectAdmin(projectId, actor)) {
@@ -211,23 +247,31 @@ async function preview(request: Request): Promise<DemoProgress> {
   if (access.mode === 'ADOPT_EXISTING') {
     if (current?.state !== 'COMPLETE') await readExistingFixture(jira, access.project.taskIssueTypeId);
   } else {
-    await jira.getTaskCreateMetadata();
+    const metadata = await jira.getTaskCreateMetadata();
+    if (installation) await verifyInstallationSetup(installation, jira, current, metadata);
   }
   // A full fixture is validated prior to offering confirmation of an import.
   validatePatagoniaFixture(fixture);
   const tickets = current ? await readTickets(projectId) : [];
-  return describe(current, tickets, await readVisibleAnchor(jira, tickets), mode);
+  return describe(current, tickets, await readVisibleAnchor(jira, tickets), mode, Boolean(installation));
 }
 
 async function apply(request: Request): Promise<DemoProgress> {
   const { payload, context } = request;
-  if (!isRecord(payload) || Reflect.ownKeys(payload).length !== 1 || payload.fixtureHash !== fixtureHash) {
+  if (!isRecord(payload) || !Object.hasOwn(payload, 'fixtureHash') ||
+      Reflect.ownKeys(payload).some((key) => key !== 'fixtureHash' && key !== 'installationConsent') ||
+      payload.fixtureHash !== fixtureHash || (Object.hasOwn(payload, 'installationConsent') && payload.installationConsent !== true)) {
     throw new DemoError('VALIDATION_ERROR', 'Revisá y confirmá la vista previa vigente antes de cargar.');
   }
   const access = await authorize(context);
-  const { actor, jira, project, mode } = access;
+  const { actor, jira, project, mode, installation } = access;
+  if (Boolean(installation) !== (payload.installationConsent === true)) {
+    throw new DemoError('VALIDATION_ERROR', 'Revisá el plan y confirmá la carga para esta instalación.');
+  }
   let current = await readImport(projectId, project.id);
   checkImport(current, actor);
+  const installationMetadata = installation ? await jira.getTaskCreateMetadata() : undefined;
+  if (installation && installationMetadata) await verifyInstallationSetup(installation, jira, current, installationMetadata);
   const adopted = access.mode === 'ADOPT_EXISTING' && current?.state !== 'COMPLETE'
     ? await readExistingFixture(jira, access.project.taskIssueTypeId)
     : undefined;
@@ -237,6 +281,9 @@ async function apply(request: Request): Promise<DemoProgress> {
     checkImport(current, actor);
     if (!current) {
       throw new DemoError('CONFLICT', 'El espacio Jira ya está vinculado a un proyecto incompatible.');
+    }
+    if (installation && installationMetadata && !await reserveInstallationDemoSetup(installation, installationMetadata.issueTypeId)) {
+      throw new DemoError('CONFLICT', 'No se pudo confirmar el destino de evaluación de esta instalación.');
     }
     await addProjectAdmin(projectId, actor);
   }
@@ -250,7 +297,7 @@ async function apply(request: Request): Promise<DemoProgress> {
   }
   const existing = await readTickets(projectId);
   if (current.state === 'COMPLETE') {
-    return describe(current, existing, await readVisibleAnchor(jira, existing), mode);
+    return describe(current, existing, await readVisibleAnchor(jira, existing), mode, Boolean(installation));
   }
   const byCode = new Map(existing.map((ticket) => [ticket.task_code, ticket]));
   const remaining = fixture.workPackages.filter((task) => byCode.get(task.code)?.state !== 'DONE');
@@ -265,14 +312,14 @@ async function apply(request: Request): Promise<DemoProgress> {
       if (!await recordAdoptedTask(task, issue, byCode.get(task.code))) break;
     }
   } else if (remaining.length) {
-    const metadata = await jira.getTaskCreateMetadata();
+    const metadata = installationMetadata ?? await jira.getTaskCreateMetadata();
     for (const task of remaining.slice(0, batchSize)) {
       if (!await mapTask(jira, actor, metadata, task, byCode.get(task.code))) {
         break;
       }
     }
   }
-  const result = describe(current, await readTickets(projectId), undefined, mode);
+  const result = describe(current, await readTickets(projectId), undefined, mode, Boolean(installation));
   if (result.state === 'PUBLISHING') {
     await enqueueFixturePublish(project.id);
   }

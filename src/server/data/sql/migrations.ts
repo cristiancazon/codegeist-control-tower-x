@@ -1,11 +1,16 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { errorCodes, migrationRunner, type UpdateQueryResponse } from '@forge/sql';
+import { reviewerMigrations } from '../../decisions/reviewer-schema';
+import { privacyMigrations, privacySchemaVersion } from '../../privacy/schema';
+import { INSTALLATION_DEMO_SCHEMA_VERSION, installationDemoMigrations } from '../bootstrap/installation-schema';
 import { fixtureMigrations } from '../bootstrap/schema';
 import { executeSql, getSqlApiError } from './client';
 import { modelMigrations, type SqlMigration } from './schema';
 
 const coreSchemaVersion = 2;
 export const DECISIONS_SCHEMA_VERSION = 3;
+export const PRIVACY_SCHEMA_VERSION = privacySchemaVersion;
+export const CURRENT_SCHEMA_VERSION = PRIVACY_SCHEMA_VERSION;
 const retryWindowMs = 60_000;
 const readinessMigration: SqlMigration = [
   'v001_99_create_ctx_schema_version',
@@ -25,7 +30,8 @@ export const decisionMigrations: readonly SqlMigration[] = [
   ['v003_03_add_decision_reconciled_by', 'ALTER TABLE ctx_decision ADD COLUMN IF NOT EXISTS reconciled_by VARCHAR(128)'],
 ];
 
-for (const [name, statement] of [...modelMigrations, ...fixtureMigrations, readinessMigration, editorMigration, ...decisionMigrations]) {
+for (const [name, statement] of [...modelMigrations, ...fixtureMigrations, readinessMigration, editorMigration,
+  ...decisionMigrations, ...installationDemoMigrations, ...reviewerMigrations, ...privacyMigrations]) {
   migrationRunner.enqueue(name, statement);
 }
 
@@ -74,11 +80,11 @@ export async function runMigrations(): Promise<void> {
 
   do {
     try {
-      if (!(await isSchemaReady(DECISIONS_SCHEMA_VERSION))) {
+      if (!(await isSchemaReady(CURRENT_SCHEMA_VERSION))) {
         await migrationRunner.run();
         await executeSql<UpdateQueryResponse>(
-          'INSERT INTO ctx_schema_version (version) VALUES (?), (?) ON DUPLICATE KEY UPDATE version = ctx_schema_version.version',
-          [coreSchemaVersion, DECISIONS_SCHEMA_VERSION],
+          'INSERT INTO ctx_schema_version (version) VALUES (?), (?), (?), (?) ON DUPLICATE KEY UPDATE version = ctx_schema_version.version',
+          [coreSchemaVersion, DECISIONS_SCHEMA_VERSION, INSTALLATION_DEMO_SCHEMA_VERSION, PRIVACY_SCHEMA_VERSION],
         );
       }
       return;

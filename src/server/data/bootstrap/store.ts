@@ -4,7 +4,7 @@ import { executeSql } from '../sql/client';
 
 export type ImportRow = {
   fixture_hash: string;
-  owner_account_id: string;
+  owner_account_id: string | null;
   state: 'LOADING' | 'IMPORTING' | 'COMPLETE';
 };
 

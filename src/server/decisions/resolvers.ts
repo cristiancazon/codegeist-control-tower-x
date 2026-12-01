@@ -147,9 +147,10 @@ export function createDecisionResolvers(deps: Dependencies) {
       revision: row.revision, hash: row.payload_hash, reviewedAt: row.reviewed_at, reviewReason: row.review_reason,
       expiresAt: row.expires_at, executionStartedAt: row.execution_started_at, appliedAt: row.applied_at, issueKey,
       attemptCount: row.attempt_count, errorCode: row.last_error_code, activity,
-      canReview: item.status === 'PROPOSED' && !item.isMine && scope.roles.includes('APPROVER') && sameTarget(scope, stored),
-      canExecute: isPlanner && sameTarget(scope, stored) && executability(row, item.status),
-      canReconcile: isPlanner && item.status === 'RECONCILIATION_REQUIRED',
+      canReview: !row.privacy_redacted && row.proposed_by !== null && item.status === 'PROPOSED' &&
+        !item.isMine && scope.roles.includes('APPROVER') && sameTarget(scope, stored),
+      canExecute: !row.privacy_redacted && isPlanner && sameTarget(scope, stored) && executability(row, item.status),
+      canReconcile: !row.privacy_redacted && isPlanner && item.status === 'RECONCILIATION_REQUIRED',
     };
   }
 
@@ -221,7 +222,8 @@ export function createDecisionResolvers(deps: Dependencies) {
         typeof fields.expectedHash !== 'string' || !digest.test(fields.expectedHash)) throw new DecisionFailure('INVALID_REQUEST');
     const scope = await deps.authorize(context);
     const row = await get(scope, id);
-    if (row.payload_hash !== fields.expectedHash || row.revision !== fields.expectedRevision) throw new DecisionFailure('CONFLICT');
+    if (row.privacy_redacted || row.proposed_by === null ||
+        row.payload_hash !== fields.expectedHash || row.revision !== fields.expectedRevision) throw new DecisionFailure('CONFLICT');
     return { scope, row, stored: readPayload(row, scope.jiraProjectId) };
   }
 

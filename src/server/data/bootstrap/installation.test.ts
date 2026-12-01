@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import type { Result } from '@forge/sql';
+import type { executeSql, SqlParameter } from '../sql/client';
+import { demoProjectKey, fixture, fixtureHash } from './fixture';
+import { fixtureMigrations } from './schema';
+import { installationDemoMigrations } from './installation-schema';
+import { hasConflictingInstallationDemoSetup, installationDemoContext, readInstallationDemoProfile,
+  readInstallationDemoSetup, reserveInstallationDemoSetup } from './installation';
+
+const cloudId = '11111111-2222-3333-4444-555555555555';
+const siteAri = `ari:cloud:jira::site/${cloudId}`;
+const jiraProjectId = '10202';
+const context = { installContext: siteAri, accountId: 'setup-owner', extension: { project: { id: jiraProjectId } } };
+const scope = { actor: context.accountId, cloudId, jiraProjectId };
+const runtime = (environmentType = 'STAGING', productAri = siteAri, runtimeCloud = cloudId) => () =>
+  ({ environmentType, installation: { contexts: [{ cloudId: runtimeCloud, toString: () => productAri }] } });
+const trusted = (received: unknown) => installationDemoContext(received, runtime(), 'true');
+const ready = async () => true;
+
+test('installation onboarding derives Jira site, project and actor from verified Forge context', () => {
+  for (const env of ['STAGING', 'PRODUCTION']) assert.deepEqual(installationDemoContext(context, runtime(env), 'true'), scope);
+  for (const flag of ['', 'false', 'TRUE']) assert.equal(installationDemoContext(context, runtime(), flag), undefined);
+  assert.equal(installationDemoContext(context, runtime('DEVELOPMENT'), 'true'), undefined);
+  assert.equal(installationDemoContext(context, runtime('STAGING', siteAri, 'different-cloud'), 'true'), undefined);
+  assert.equal(installationDemoContext(context, runtime('STAGING', `ari:cloud:confluence::site/${cloudId}`), 'true'), undefined);
+  assert.equal(trusted({ ...context, installContext: `ari:cloud:jira:${cloudId}:project/${jiraProjectId}` }), undefined);
+  assert.equal(trusted({ ...context, accountType: 'anonymous' }), undefined);
+  assert.equal(trusted({ ...context, extension: { project: { id: 'PED' } } }), undefined);
+  assert.equal(trusted({ installContext: siteAri, payload: { accountId: 'setup-owner', jiraProjectId } }), undefined);
+});
+
+function localDatabase(t: { after(callback: () => void): void }) {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec(`CREATE TABLE ctx_project (id TEXT PRIMARY KEY, jira_project_id TEXT UNIQUE, jira_project_key TEXT,
+    data_mode TEXT NOT NULL, status TEXT NOT NULL)`);
+  const [fixtureImport] = fixtureMigrations;
+  assert.ok(fixtureImport);
+  db.exec(fixtureImport[1]);
+  const ddl = installationDemoMigrations[0][1];
+  db.exec(ddl.replace(/,\s*UNIQUE KEY \w+ \(([^)]+)\)/, ', UNIQUE ($1)')
+    .replace(/ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin$/, ''));
+  const query: typeof executeSql = async <Row>(statement: string, params: readonly SqlParameter[]) => {
+    const prepared = db.prepare(statement.replace('ON DUPLICATE KEY UPDATE project_id = ctx_demo_setup.project_id',
+      'ON CONFLICT DO NOTHING').replace('UTC_TIMESTAMP(3)', "'2026-11-29 12:00:00.000'"));
+    const input = params.map((value) => typeof value === 'boolean' ? Number(value) : value);
+    const result = statement.trimStart().startsWith('SELECT') ? prepared.all(...input) : { affectedRows: prepared.run(...input).changes };
+    return result as Result<Row>['rows'];
+  };
+  function reserveImport(jira = jiraProjectId, actor = context.accountId, mode = 'DEMO') {
+    db.prepare(`INSERT INTO ctx_project (id,jira_project_id,jira_project_key,data_mode,status)
+      VALUES (?, ?, ?, ?, 'IMPORTING')`).run(fixture.project.id, jira, demoProjectKey, mode);
+    db.prepare(`INSERT INTO ctx_fixture_import (project_id,fixture_hash,fixture_version,owner_account_id,state,updated_at)
+      VALUES (?, ?, ?, ?, 'LOADING','2026-11-29 12:00:00.000')`)
+      .run(fixture.project.id, fixtureHash, fixture.manifest.fixtureVersion, actor);
+  }
+  function finish() {
+    db.exec("UPDATE ctx_project SET status = 'ACTIVE'; UPDATE ctx_fixture_import SET state = 'COMPLETE';");
+  }
+  return { db, query, reserveImport, finish };
+}
+
+test('a target is pinned only to the current reserved import owner and published fixture', async (t) => {
+  const { db, query, reserveImport, finish } = localDatabase(t);
+  assert.equal(await reserveInstallationDemoSetup(scope, '10001', query), false);
+  reserveImport();
+  assert.equal(await reserveInstallationDemoSetup({ ...scope, actor: 'other-actor' }, '10001', query), false);
+  assert.equal(await reserveInstallationDemoSetup(scope, '10001', query), true);
+  assert.equal(await reserveInstallationDemoSetup(scope, '10002', query), false);
+  assert.equal(await reserveInstallationDemoSetup({ ...scope, actor: 'other-actor' }, '10001', query), false);
+  assert.equal(await reserveInstallationDemoSetup(scope, '10001', query), true);
+  assert.deepEqual(await readInstallationDemoSetup(scope, query), {
+    cloudId, jiraProjectId, issueTypeId: '10001', reviewerAccountId: null, reviewerClaimed: false,
+    projectStatus: 'IMPORTING', importState: 'LOADING', ownerAccountId: context.accountId,
+  });
+  assert.equal(await readInstallationDemoProfile(context, query, trusted, ready), undefined);
+  finish();
+  const profile = await readInstallationDemoProfile(context, query, trusted, ready);
+  assert.deepEqual(profile, { cloudId, jiraProjectId, issueTypeId: '10001', reviewerAccountId: null, reviewerClaimed: false });
+  db.exec('UPDATE ctx_demo_setup SET reviewer_claimed = 1;');
+  assert.deepEqual(await readInstallationDemoProfile(context, query, trusted, ready), { ...profile, reviewerClaimed: true });
+  db.exec("UPDATE ctx_demo_setup SET reviewer_account_id = 'reviewer';");
+  assert.deepEqual(await readInstallationDemoProfile(context, query, trusted, ready), { ...profile, reviewerClaimed: true, reviewerAccountId: 'reviewer' });
+  assert.equal(await readInstallationDemoProfile({ ...context, extension: { project: { id: '10203' } } }, query, trusted, ready), undefined);
+  assert.equal(await readInstallationDemoProfile({ ...context, installContext: 'https://other.invalid' }, query, trusted, ready), undefined);
+  assert.equal(await hasConflictingInstallationDemoSetup({ ...scope, cloudId: 'different-cloud' }, query), true);
+});
+
+test('a profile is unavailable until v4 is ready and surfaces actual SQL errors', async () => {
+  const absent: typeof executeSql = async () => assert.fail('SQL must wait for v4');
+  assert.equal(await readInstallationDemoProfile(context, absent, trusted, async () => false), undefined);
+  const failing: typeof executeSql = async () => { throw new Error('SQL failed'); };
+  await assert.rejects(readInstallationDemoProfile(context, failing, trusted, ready), /SQL failed/);
+});
+
+test('a second destination cannot replace the fixture binding or use a legacy completed import', async (t) => {
+  const { db, query, reserveImport, finish } = localDatabase(t);
+  reserveImport('10203');
+  assert.equal(await hasConflictingInstallationDemoSetup(scope, query), true);
+  assert.equal(await reserveInstallationDemoSetup(scope, '10001', query), false);
+  finish();
+  const target = { ...scope, jiraProjectId: '10203' };
+  assert.equal(await reserveInstallationDemoSetup(target, '10001', query), false);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM ctx_demo_setup').get()?.count, 0);
+});
+
+test('concurrent proposals pin one issue type for the reserved owner', async (t) => {
+  const { query, reserveImport } = localDatabase(t);
+  reserveImport();
+  const pinned = await Promise.all(['10001', '10002'].map((type) => reserveInstallationDemoSetup(scope, type, query)));
+  assert.equal(pinned.filter(Boolean).length, 1);
+  assert.equal((await readInstallationDemoSetup(scope, query))?.issueTypeId, pinned[0] ? '10001' : '10002');
+});

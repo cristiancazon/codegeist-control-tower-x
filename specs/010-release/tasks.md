@@ -28,6 +28,6 @@ Cada tarea entrega código y evidencia en la etapa de implementación. Mantener 
 - Dependencia. Revisar salida de `T010-03`.
 - Entrega. Publicar únicamente con autorización aplicable. Revisar el acceso de jurado y los campos del portal antes de enviar.
 - Verificación. Ejecutar [CT010-04](tests.md#ct010-04) y guardar evidencia de [AC010-04](acceptance.md#ac010-04).
-- Estado. Completo el despliegue autorizado de producción. El enlace requiere las URLs públicas de soporte y privacidad en Developer Console. Quedan pendientes los controles de privacidad, la validación de instalación y el envío por la persona responsable.
+- Estado. Forge publicó producción **2.0.0** y se verificó que su enlace para Jira abre la ficha de instalación. La política de privacidad y el canal de soporte están publicados. Quedan pendientes validar el candidato con la nueva configuración en Forge, completar la instalación independiente y enviar el proyecto.
 
 [Plan](plan.md) · [Plantilla de tarea](../../docs/templates/TASK.md).

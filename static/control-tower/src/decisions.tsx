@@ -2,11 +2,15 @@ import { makeInvoke, router } from '@forge/bridge';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
   DECISIONS_ACTIVATE_APPROVER, DECISIONS_APPROVE, DECISIONS_EXECUTE, DECISIONS_GET, DECISIONS_LIST, DECISIONS_PREPARE,
+  DECISIONS_PAIR_ASSIGN, DECISIONS_PAIR_REQUEST, DECISIONS_PAIR_STATE,
   DECISIONS_PROPOSE, DECISIONS_RECONCILE, DECISIONS_REJECT,
   type Decision, type DecisionActivity, type DecisionCard, type DecisionDraft, type DecisionEvidence, type DecisionExecution,
   type DecisionProposal, type DecisionReference, type DecisionReview, type DecisionStatus, type DecisionsResult,
+  type ReviewerPairState,
 } from '../../../src/shared/decisions';
 import './decisions.css';
+
+type ReviewerCode = { code: string; expiresAt: string };
 
 const invoke = makeInvoke<{
   [DECISIONS_LIST]: () => DecisionsResult<DecisionCard[]>;
@@ -18,6 +22,9 @@ const invoke = makeInvoke<{
   [DECISIONS_EXECUTE]: (input: DecisionExecution) => DecisionsResult<Decision>;
   [DECISIONS_RECONCILE]: (input: DecisionReference) => DecisionsResult<Decision>;
   [DECISIONS_ACTIVATE_APPROVER]: (input: { confirmed: true }) => DecisionsResult<{ granted: true }>;
+  [DECISIONS_PAIR_STATE]: () => DecisionsResult<{ state: ReviewerPairState }>;
+  [DECISIONS_PAIR_REQUEST]: (input: { confirmed: true }) => DecisionsResult<ReviewerCode>;
+  [DECISIONS_PAIR_ASSIGN]: (input: { code: string; confirmed: true }) => DecisionsResult<{ assigned: true }>;
 }>();
 
 const statusLabels: Record<DecisionStatus, string> = {
@@ -34,6 +41,7 @@ const statusDescriptions: Partial<Record<DecisionStatus, string>> = {
   FAILED: 'El intento terminó sin una creación confirmada. Si la propuesta admite otro intento, la creación requiere una confirmación nueva.',
 };
 const issueKeyPattern = /^[A-Z][A-Z0-9_]{0,39}-[1-9][0-9]{0,31}$/;
+const reviewerCodePattern = /^[A-Za-z0-9_-]{24}$/;
 const moneyWhole = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
 const decimal = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
 const dateTime = new Intl.DateTimeFormat('es-AR', {
@@ -99,7 +107,7 @@ function Problem({ failure, retry }: { failure: Failure; retry?: () => void }) {
   </div>;
 }
 
-function DecisionReadProblem({ failure, refresh }: { failure: Failure; refresh: () => void }) {
+function ReviewActivation({ refresh }: { refresh: () => void }) {
   const [activating, setActivating] = useState(false);
   const [activationFailure, setActivationFailure] = useState<Failure>();
   const lock = useRef(false);
@@ -122,14 +130,161 @@ function DecisionReadProblem({ failure, refresh }: { failure: Failure; refresh: 
   }
 
   return <>
-    <Problem failure={failure} retry={refresh} />
-    {failure.code === 'APPROVER_SETUP' && <>
-      <button type="button" disabled={activating} onClick={() => void activate()}>
-        {activating ? 'Activando rol…' : 'Activar revisión para mi cuenta'}
-      </button>
-      {activationFailure && <Problem failure={activationFailure} retry={refresh} />}
-    </>}
+    <button type="button" disabled={activating} onClick={() => void activate()}>
+      {activating ? 'Activando rol…' : 'Activar revisión para mi cuenta'}
+    </button>
+    {activationFailure && <Problem failure={activationFailure} retry={refresh} />}
   </>;
+}
+
+function DecisionReadProblem({ failure, refresh, reviewerState }: {
+  failure: Failure; refresh: () => void; reviewerState?: ReviewerPairState;
+}) {
+  if ((reviewerState === 'REQUEST' || reviewerState === 'ACTIVATE') &&
+      (failure.code === 'FORBIDDEN' || failure.code === 'APPROVER_SETUP')) return null;
+
+  return <>
+    <Problem failure={failure} retry={refresh} />
+    {failure.code === 'APPROVER_SETUP' && <ReviewActivation refresh={refresh} />}
+  </>;
+}
+
+const readReviewerState = () => invoke(DECISIONS_PAIR_STATE);
+
+function ReviewerPairing({ load, refresh, onActivated }: {
+  load: Load<{ state: ReviewerPairState }>; refresh: () => void; onActivated: () => void;
+}) {
+  const heading = useId();
+  const assignmentHint = useId();
+  const [receipt, setReceipt] = useState<ReviewerCode>();
+  const [expired, setExpired] = useState(false);
+  const [code, setCode] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+  const [assigned, setAssigned] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<Failure>();
+  const lock = useRef(false);
+  const state = load.state === 'ready' ? load.data.state : undefined;
+
+  useEffect(() => {
+    if (!state) return;
+    if (state !== 'REQUEST') {
+      setReceipt(undefined);
+      setExpired(false);
+    }
+    if (state !== 'ASSIGN') {
+      setCode('');
+      setConfirmed(false);
+    }
+  }, [state]);
+
+  useEffect(() => {
+    if (!receipt) return;
+    const remaining = Date.parse(receipt.expiresAt) - Date.now();
+    if (!Number.isFinite(remaining)) return;
+    const timer = window.setTimeout(() => {
+      setReceipt(undefined);
+      setExpired(true);
+    }, Math.max(0, remaining));
+    return () => window.clearTimeout(timer);
+  }, [receipt]);
+
+  async function change<T>(operation: () => Promise<DecisionsResult<T> | undefined>, complete: (data: T) => void) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setFailure(undefined);
+    try {
+      const result = await operation();
+      if (result?.ok) complete(result.data);
+      else setFailure(result ? failureOf(result) : unavailable);
+    } catch {
+      setFailure(unavailable);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  function checkState() {
+    setFailure(undefined);
+    refresh();
+  }
+
+  function request() {
+    if (lock.current) return;
+    setReceipt(undefined);
+    setExpired(false);
+    void change(() => invoke(DECISIONS_PAIR_REQUEST, { confirmed: true }), setReceipt);
+  }
+
+  const normalizedCode = code.trim();
+  const validCode = reviewerCodePattern.test(normalizedCode);
+  const canAssign = confirmed && validCode;
+
+  function assign(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canAssign) return;
+    void change(() => invoke(DECISIONS_PAIR_ASSIGN, { code: normalizedCode, confirmed: true }), () => {
+      setCode('');
+      setConfirmed(false);
+      setAssigned(true);
+      refresh();
+    });
+  }
+
+  if (load.state === 'loading' || state === 'OFF') return null;
+  if (state === 'READY') return assigned
+    ? <p className="dec-notice" role="status">Cuenta revisora asignada. Ya puede activar su rol desde Decisiones.</p>
+    : null;
+
+  return <section className="dec-card dec-review dec-pairing" aria-labelledby={heading} aria-busy={busy}>
+    <h2 id={heading}>Configurar cuenta revisora</h2>
+    {load.state === 'error' && <>
+      <Problem failure={load.failure} />
+      <button type="button" className="dec-secondary" onClick={checkState}>Actualizar estado de revisión</button>
+    </>}
+    {state === 'REQUEST' && <>
+      <p>Generá un código y compartilo por un canal privado con quien administra la demo. Después de que lo confirme, actualizá el estado para activar tu rol.</p>
+      {receipt && <div className="dec-pair-code">
+        <label className="dec-field">Tu código de revisión
+          <input value={receipt.code} readOnly spellCheck={false} />
+        </label>
+        <p className="dec-muted" role="status">Vence el <DateValue value={receipt.expiresAt} /> (Buenos Aires).</p>
+      </div>}
+      {expired && <p role="status">Venció el código. Generá uno nuevo para continuar.</p>}
+      <div className="dec-actions">
+        <button type="button" disabled={busy} onClick={request}>
+          {busy ? 'Generando código…' : receipt ? 'Generar otro código' : 'Generar código de revisión'}
+        </button>
+        <button type="button" className="dec-secondary" disabled={busy} onClick={checkState}>Actualizar estado de revisión</button>
+      </div>
+    </>}
+    {state === 'ASSIGN' && <form className="dec-form" onSubmit={assign}>
+      <p id={assignmentHint}>Pedile a otra persona que abra Decisiones con su propia cuenta y te comparta el código de revisión de 24 caracteres.</p>
+      <label className="dec-field">Código de la otra cuenta
+        <input autoComplete="off" autoCapitalize="none" spellCheck={false} value={code} disabled={busy}
+          maxLength={64} aria-describedby={assignmentHint} aria-invalid={normalizedCode.length > 0 && !validCode}
+          onChange={(event) => {
+            setCode(event.target.value);
+            setConfirmed(false);
+          }} />
+      </label>
+      <label>
+        <input type="checkbox" checked={confirmed} disabled={busy || !validCode}
+          onChange={(event) => setConfirmed(event.target.checked)} /> Confirmo la asignación a esta otra cuenta.
+      </label>
+      <div className="dec-actions">
+        <button type="submit" disabled={busy || !canAssign}>{busy ? 'Asignando…' : 'Asignar cuenta revisora'}</button>
+        <button type="button" className="dec-secondary" disabled={busy} onClick={checkState}>Actualizar estado de revisión</button>
+      </div>
+    </form>}
+    {state === 'ACTIVATE' && <>
+      <p>Tu cuenta ya está asignada. Activá el rol para revisar propuestas de la demo.</p>
+      <ReviewActivation refresh={onActivated} />
+    </>}
+    {failure && <Problem failure={failure} />}
+  </section>;
 }
 
 function JiraLink({ issueKey }: { issueKey: string }) {
@@ -165,14 +320,14 @@ function Evidence({ evidence, onOpenRun }: { evidence: DecisionEvidence; onOpenR
 
 const readInbox = () => invoke(DECISIONS_LIST);
 
-function Inbox({ onOpen }: Pick<Props, 'onOpen'>) {
+function Inbox({ onOpen, reviewerState }: Pick<Props, 'onOpen'> & { reviewerState?: ReviewerPairState }) {
   const { load, refresh } = useDecisionRead(readInbox);
   const [filter, setFilter] = useState<DecisionStatus | ''>('');
   const matched = load.state === 'ready' ? load.data.filter(({ status }) => !filter || status === filter) : [];
 
   return <>
     {load.state === 'loading' && <p role="status">Cargando propuestas…</p>}
-    {load.state === 'error' && <DecisionReadProblem failure={load.failure} refresh={refresh} />}
+    {load.state === 'error' && <DecisionReadProblem failure={load.failure} refresh={refresh} reviewerState={reviewerState} />}
     {load.state === 'ready' && <>
       {load.data.length > 0 && <div className="dec-inbox-tools">
         <label className="dec-field">Estado
@@ -288,7 +443,9 @@ function Timeline({ decision }: { decision: Decision }) {
   </div>;
 }
 
-function DecisionDetail({ decisionId, onOpenRun }: { decisionId: string } & Pick<Props, 'onOpenRun'>) {
+function DecisionDetail({ decisionId, onOpenRun, reviewerState }: {
+  decisionId: string; reviewerState?: ReviewerPairState;
+} & Pick<Props, 'onOpenRun'>) {
   const read = useCallback(() => invoke(DECISIONS_GET, { decisionId }), [decisionId]);
   const { load, setLoad, refresh } = useDecisionRead(read);
   const [action, setAction] = useState<Mutation>();
@@ -312,7 +469,7 @@ function DecisionDetail({ decisionId, onOpenRun }: { decisionId: string } & Pick
   }
 
   if (load.state === 'loading') return <p role="status">Cargando la propuesta…</p>;
-  if (load.state === 'error') return <DecisionReadProblem failure={load.failure} refresh={update} />;
+  if (load.state === 'error') return <DecisionReadProblem failure={load.failure} refresh={update} reviewerState={reviewerState} />;
   const decision = load.data;
   const busy = action !== undefined;
   const canReview = !refreshRequired && decision.canReview && decision.status === 'PROPOSED' && !decision.isMine;
@@ -432,13 +589,24 @@ function DecisionDetail({ decisionId, onOpenRun }: { decisionId: string } & Pick
 
 export function DecisionsDashboard({ decisionId, runId, onOpen, onBack, onOpenRun }: Props) {
   const heading = useId();
+  const { load: reviewer, refresh: refreshReviewer } = useDecisionRead(readReviewerState);
+  const [accessRevision, setAccessRevision] = useState(0);
+  const reviewerState = reviewer.state === 'ready' ? reviewer.data.state : undefined;
+
+  function refreshAccess() {
+    refreshReviewer();
+    setAccessRevision((value) => value + 1);
+  }
+
   return <section className="connection dec-dashboard" aria-labelledby={heading}>
     <header className="dec-header">
       <h1 id={heading}>{runId && !decisionId ? 'Preparar propuesta' : 'Decisiones'}</h1>
       {(decisionId || runId) && <button type="button" className="dec-secondary" onClick={onBack}>Volver a la bandeja</button>}
     </header>
-    {decisionId ? <DecisionDetail decisionId={decisionId} onOpenRun={onOpenRun} key={decisionId} />
+    <ReviewerPairing load={reviewer} refresh={refreshReviewer} onActivated={refreshAccess} />
+    {decisionId ? <DecisionDetail decisionId={decisionId} onOpenRun={onOpenRun} reviewerState={reviewerState}
+      key={`${decisionId}:${accessRevision}`} />
       : runId ? <Prepare runId={runId} onOpen={onOpen} onOpenRun={onOpenRun} key={runId} />
-        : <Inbox onOpen={onOpen} />}
+        : <Inbox onOpen={onOpen} reviewerState={reviewerState} key={accessRevision} />}
   </section>;
 }
