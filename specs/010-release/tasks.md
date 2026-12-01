@@ -7,7 +7,7 @@ Cada tarea entrega código y evidencia en la etapa de implementación. Mantener 
 - Dependencia. Dependencias declaradas del spec.
 - Entrega. Preparar checklist de entrega, resumen de cambios y matriz de riesgos.
 - Verificación. Ejecutar [CT010-01](tests.md#ct010-01) y guardar evidencia de [AC010-01](acceptance.md#ac010-01).
-- Estado. La revisión integrada `fe5e795` aprobó 157 pruebas y se desplegó con autorización como Forge producción **2.0.0**. El recorrido de aprobación y creación tiene evidencia en Forge development y los fallos controlados tienen evidencia en staging.
+- Estado. El candidato `4553563` pasó 173 pruebas en local y en CI, y Forge lo publicó como staging **3.0.0**. Producción sigue en **2.0.0**, con el recorrido de aprobación y creación verificado en Forge development y los fallos controlados verificados en staging.
 
 ### T010-02 · Instalación como jurado
 
