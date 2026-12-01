@@ -82,6 +82,8 @@ The [master plan](CONTROL_TOWER_X_MASTER_PLAN.md), [SDD increment index](#índic
 
 Bajo estos supuestos, el suministro alternativo recupera un plazo P80 de 30 días. Su costo P80 supera al plan base en USD 112.500. Los resultados provienen de 4.000 muestras por escenario con el mismo snapshot y la misma semilla. P80 indica el percentil 80 de cada métrica. [Corridas publicadas y hashes de resultados](specs/005-futuros-engine/tests.md#resultados-en-jira-development-del-26-de-noviembre-de-2026)
 
+Seguí el recorrido de Patagonia desde la instalación hasta el correctivo en Jira. [Tutorial de instalación y uso con capturas](docs/tutorial.md)
+
 ### Tecnologías
 
 | Capa | Implementación |
