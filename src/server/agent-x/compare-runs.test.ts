@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { Distribution, PairedComparison } from '../../domain/futuros/statistics';
 import type { FuturosResultReference } from '../../shared/futuros';
 import { createCompareFuturosResults } from './compare-runs';
-import { resolveJiraProjectReference } from './context';
+import { createAgentProjectRouting, resolveJiraProjectReference } from './context';
 
 const base = '11111111-2222-4333-8444-555555555555';
 const first = '22222222-2222-4333-8444-555555555555';
@@ -47,15 +47,23 @@ test('CT007-02 action resolves only configured project aliases and rejects forge
 });
 
 test('CT007-03 comparison preserves marginal and paired quantiles with exact authorized references', async () => {
+  const appId = 'aaaaaaaa-2222-4333-8444-555555555555';
+  const environmentId = 'bbbbbbbb-2222-4333-8444-555555555555';
+  const routing = createAgentProjectRouting({
+    legacy: () => ({}), readBoundProject: async () => selectors.jiraProjectId,
+    runtime: () => ({ appAri: { appId, toString: () => appId }, environmentAri: { environmentId, toString: () => environmentId } }),
+  });
   const action = createCompareFuturosResults(async (request) => {
     assert.deepEqual(request, { payload: { baselineRunId: base, alternativeRunIds: [first, second] },
       context: { ...context, extension: { project: { id: '10202' } } } });
     return { ok: true, requestId: 'comparison-request', data: { baselineId: base,
       items: [{ runId: first, comparison }, { runId: second, comparison }], references: [base, first, second].map(reference) } };
-  });
+  }, routing);
   const output = await action({ ...selectors, secondCandidateRunId: second, url: 'https://attacker.invalid' }, context);
   assert.ok(output.ok);
   assert.deepEqual(output.references.map(({ runId }) => runId), [base, first, second]);
+  assert.deepEqual(output.references.map(({ url }) => url), [base, first, second]
+    .map((runId) => `/jira/software/projects/PED/apps/${appId}/${environmentId}/futuros/${runId}`));
   assert.equal(output.comparisons[0]?.finishDay.p80Delta, 4);
   assert.equal(output.comparisons[0]?.finishDay.pairedDeltas.percentiles.p80, 5);
   assert.equal(output.comparisons[0]?.costCents.p80Delta, '11250000');

@@ -6,7 +6,7 @@ import type { executeSql, SqlParameter } from '../sql/client';
 import { demoProjectKey, fixture, fixtureHash } from './fixture';
 import { fixtureMigrations } from './schema';
 import { installationDemoMigrations } from './installation-schema';
-import { hasConflictingInstallationDemoSetup, installationDemoContext, readInstallationDemoProfile,
+import { hasConflictingInstallationDemoSetup, installationDemoContext, readInstallationDemoProfile, readInstallationDemoProjectId,
   readInstallationDemoSetup, reserveInstallationDemoSetup } from './installation';
 
 const cloudId = '11111111-2222-3333-4444-555555555555';
@@ -93,6 +93,23 @@ test('a profile is unavailable until v4 is ready and surfaces actual SQL errors'
   assert.equal(await readInstallationDemoProfile(context, absent, trusted, async () => false), undefined);
   const failing: typeof executeSql = async () => { throw new Error('SQL failed'); };
   await assert.rejects(readInstallationDemoProfile(context, failing, trusted, ready), /SQL failed/);
+});
+
+test('a Rovo invocation without project context resolves only its own completed installation binding', async (t) => {
+  const { db, query, reserveImport, finish } = localDatabase(t);
+  const actionContext = { accountId: 'rovo-actor', installContext: siteAri };
+  const bound = (received: unknown) => readInstallationDemoProjectId(received, query, runtime(), ready, 'true');
+  assert.equal(await bound(actionContext), undefined);
+  reserveImport();
+  assert.equal(await reserveInstallationDemoSetup(scope, '10001', query), true);
+  assert.equal(await bound(actionContext), undefined);
+  finish();
+  assert.equal(await bound(actionContext), jiraProjectId);
+  assert.equal(await bound({ ...actionContext, accountId: undefined, payload: actionContext }), undefined);
+  assert.equal(await bound({ ...actionContext, installContext: siteAri.replace(cloudId, 'other') }), undefined);
+  assert.equal(await readInstallationDemoProjectId(actionContext, query, runtime('DEVELOPMENT'), ready, 'true'), undefined);
+  db.exec("UPDATE ctx_demo_setup SET cloud_id = '22222222-2222-3333-4444-555555555555'");
+  assert.equal(await bound(actionContext), undefined);
 });
 
 test('a second destination cannot replace the fixture binding or use a legacy completed import', async (t) => {

@@ -3,7 +3,7 @@ import type { Distribution } from '../../domain/futuros/statistics';
 import type { FuturosFailure, FuturosResultReference } from '../../shared/futuros';
 import { isRecord } from '../data/jira/normalize';
 import { compareRuns } from '../futuros/resolvers';
-import { actorFrom, authorizedRunPath, isRunReference, resolveJiraProjectReference, rovoProjectContext } from './context';
+import { actorFrom, agentProjectRouting, isRunReference, rovoProjectContext } from './context';
 
 const failures = {
   AUTH_REQUIRED: 'Iniciá sesión en Jira para comparar corridas de Futuros.',
@@ -30,23 +30,20 @@ function failureFrom(code: FuturosFailure) {
 
 function selectorsFrom(payload: unknown) {
   if (!isRecord(payload) || !isRunReference(payload.baseRunId) || !isRunReference(payload.candidateRunId)) return;
-  const jiraProjectId = resolveJiraProjectReference(payload.jiraProjectId);
-  if (!jiraProjectId) return;
   const alternativeRunIds = [payload.candidateRunId];
   if (payload.secondCandidateRunId !== undefined) {
     if (!isRunReference(payload.secondCandidateRunId)) return;
     alternativeRunIds.push(payload.secondCandidateRunId);
   }
   if (new Set([payload.baseRunId, ...alternativeRunIds]).size !== alternativeRunIds.length + 1) return;
-  return { jiraProjectId, baselineRunId: payload.baseRunId, alternativeRunIds };
+  return { projectRef: payload.jiraProjectId, baselineRunId: payload.baseRunId, alternativeRunIds };
 }
 
-function projectedReference(reference: FuturosResultReference, jiraProjectId: string) {
-  const path = authorizedRunPath(jiraProjectId, reference.id);
+function projectedReference(reference: FuturosResultReference, collectionPath?: string) {
   return { source: 'Futuros' as const, runId: reference.id, scenarioId: reference.scenarioId,
     snapshotId: reference.snapshotId, snapshotAsOf: reference.snapshotAsOf, modelVersion: reference.modelVersion,
     resultHash: reference.resultHash, sampleCount: reference.sampleCount, finishedAt: reference.finishedAt,
-    ...(path ? { url: path } : {}) };
+    ...(collectionPath ? { url: `${collectionPath}/${reference.id}` } : {}) };
 }
 
 function pairedMetric<T>(unit: 'DAY' | 'USD_CENT', metric: {
@@ -59,14 +56,16 @@ function pairedMetric<T>(unit: 'DAY' | 'USD_CENT', metric: {
       percentiles: metric.pairedDeltas.percentiles, lowerBounds: metric.pairedDeltas.lowerBounds } };
 }
 
-export function createCompareFuturosResults(compare: typeof compareRuns = compareRuns) {
+export function createCompareFuturosResults(compare: typeof compareRuns = compareRuns, routing = agentProjectRouting) {
   return async (payload: unknown, context: unknown) => {
     const actor = actorFrom(context);
     if (!actor) return fail('AUTH_REQUIRED');
     const selectors = selectorsFrom(payload);
     if (!selectors) return fail('INVALID_REFERENCE');
-    const { jiraProjectId, baselineRunId, alternativeRunIds } = selectors;
+    const { projectRef, baselineRunId, alternativeRunIds } = selectors;
     try {
+      const jiraProjectId = await routing.resolveProject(projectRef, actor);
+      if (!jiraProjectId) return fail('INVALID_REFERENCE');
       const response = await compare({ payload: { baselineRunId, alternativeRunIds },
         context: rovoProjectContext(actor, jiraProjectId) });
       if (!response.ok) return failureFrom(response.error.code);
@@ -78,6 +77,7 @@ export function createCompareFuturosResults(compare: typeof compareRuns = compar
           references.some((reference, index) => reference.id !== orderedIds[index] || !reference.resultHash || !reference.snapshotAsOf)) {
         return fail('NOT_AVAILABLE');
       }
+      const collectionPath = await routing.authorizedRunCollectionPath(actor, jiraProjectId);
       return { ok: true as const, status: 'READY' as const, sourceClass: 'SYNTHETIC_DEMO' as const,
         asOf: references[0]?.snapshotAsOf, baselineRunId, requestId: response.requestId,
         terminology: {
@@ -85,7 +85,7 @@ export function createCompareFuturosResults(compare: typeof compareRuns = compar
           pairedDeltas: 'Distribución de las diferencias calculadas muestra a muestra.',
           percentiles: 'Cuantiles empíricos condicionados al modelo, las entradas y los supuestos de Futuros.',
         },
-        references: references.map((reference) => projectedReference(reference, jiraProjectId)),
+        references: references.map((reference) => projectedReference(reference, collectionPath)),
         comparisons: items.map(({ runId, comparison }) => ({ runId, sampleCount: comparison.sampleCount,
           finishDay: pairedMetric('DAY', comparison.finishDay), costCents: pairedMetric('USD_CENT', comparison.costCents),
           success: comparison.success })) };

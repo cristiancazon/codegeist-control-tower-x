@@ -9,31 +9,40 @@ import { INSTALLATION_DEMO_SCHEMA_VERSION } from './installation-schema';
 export const installationDemoProjectName = 'Patagonia Energy Development Demo';
 
 type Runtime = { environmentType: string; installation?: { contexts: readonly { cloudId?: string; toString(): string }[] } };
-export type InstallationDemoContext = { actor: string; cloudId: string; jiraProjectId: string };
+type InstallationSite = { actor: string; cloudId: string };
+export type InstallationDemoContext = InstallationSite & { jiraProjectId: string };
 export type InstallationDemoProfile = {
   cloudId: string; jiraProjectId: string; issueTypeId: string; reviewerAccountId: string | null; reviewerClaimed: boolean;
 };
 
 type SetupRow = {
-  issue_type_id: string; reviewer_account_id: string | null; reviewer_claimed: number | string | boolean;
+  jira_project_id: string; issue_type_id: string; reviewer_account_id: string | null; reviewer_claimed: number | string | boolean;
   project_status: string; import_state: string; owner_account_id: string | null;
 };
 
 const jiraSite = /^ari:cloud:jira::site\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
 
-export function installationDemoContext(
+function verifiedInstallationSite(
   context: unknown, runtime: () => Runtime = getAppContext, enabled = process.env.CTX_SELF_SERVICE_DEMO_ENABLED,
-): InstallationDemoContext | undefined {
+): InstallationSite | undefined {
   if (enabled !== 'true' || !isRecord(context) || typeof context.installContext !== 'string') return;
   const actor = readDemoActor(context);
-  const extension = context.extension;
-  const project = isRecord(extension) ? extension.project : undefined;
   const [siteAri, cloudId] = jiraSite.exec(context.installContext) ?? [];
-  if (!actor || !cloudId || !isRecord(project) || !isJiraId(project.id)) return;
+  if (!actor || !cloudId) return;
   const current = runtime();
   if ((current.environmentType !== 'STAGING' && current.environmentType !== 'PRODUCTION') ||
       !current.installation?.contexts.some((entry) => entry.cloudId === cloudId && entry.toString() === siteAri)) return;
-  return { actor, cloudId, jiraProjectId: project.id };
+  return { actor, cloudId };
+}
+
+export function installationDemoContext(
+  context: unknown, runtime: () => Runtime = getAppContext, enabled = process.env.CTX_SELF_SERVICE_DEMO_ENABLED,
+): InstallationDemoContext | undefined {
+  const extension = isRecord(context) ? context.extension : undefined;
+  const project = isRecord(extension) ? extension.project : undefined;
+  if (!isRecord(project) || !isJiraId(project.id)) return;
+  const site = verifiedInstallationSite(context, runtime, enabled);
+  if (site) return { ...site, jiraProjectId: project.id };
 }
 
 export async function hasConflictingInstallationDemoSetup(scope: InstallationDemoContext, query = executeSql): Promise<boolean> {
@@ -44,19 +53,21 @@ export async function hasConflictingInstallationDemoSetup(scope: InstallationDem
   return rows.length > 0;
 }
 
-async function readSetup(scope: InstallationDemoContext, query: typeof executeSql) {
-  const [row] = await query<SetupRow>(`SELECT d.issue_type_id, d.reviewer_account_id, d.reviewer_claimed,
+async function readSetup(scope: InstallationSite & { jiraProjectId?: string }, query: typeof executeSql) {
+  const [row] = await query<SetupRow>(`SELECT d.jira_project_id, d.issue_type_id, d.reviewer_account_id, d.reviewer_claimed,
     p.status AS project_status, i.state AS import_state, i.owner_account_id
     FROM ctx_demo_setup d INNER JOIN ctx_project p ON p.id = d.project_id AND p.jira_project_id = d.jira_project_id
     INNER JOIN ctx_fixture_import i ON i.project_id = p.id
-    WHERE d.project_id = ? AND d.cloud_id = ? AND d.jira_project_id = ? AND p.jira_project_key = ? AND p.data_mode = 'DEMO'
-      AND i.fixture_hash = ? AND i.fixture_version = ?`,
-  [fixture.project.id, scope.cloudId, scope.jiraProjectId, demoProjectKey, fixtureHash, fixture.manifest.fixtureVersion]);
-  if (!row || !isJiraId(row.issue_type_id) || ![0, 1, '0', '1', true, false].includes(row.reviewer_claimed)) return;
+    WHERE d.project_id = ? AND d.cloud_id = ? AND p.jira_project_key = ? AND p.data_mode = 'DEMO'
+      AND i.fixture_hash = ? AND i.fixture_version = ? ${scope.jiraProjectId ? 'AND d.jira_project_id = ?' : ''}`,
+  [fixture.project.id, scope.cloudId, demoProjectKey, fixtureHash, fixture.manifest.fixtureVersion,
+    ...(scope.jiraProjectId ? [scope.jiraProjectId] : [])]);
+  if (!row || !isJiraId(row.jira_project_id) || !isJiraId(row.issue_type_id) ||
+      ![0, 1, '0', '1', true, false].includes(row.reviewer_claimed)) return;
   const reviewerClaimed = row.reviewer_claimed === 1 || row.reviewer_claimed === '1' || row.reviewer_claimed === true;
   if (row.reviewer_account_id !== null && (!reviewerClaimed || !readDemoActor({ accountId: row.reviewer_account_id }))) return;
   return {
-    cloudId: scope.cloudId, jiraProjectId: scope.jiraProjectId, issueTypeId: row.issue_type_id,
+    cloudId: scope.cloudId, jiraProjectId: row.jira_project_id, issueTypeId: row.issue_type_id,
     reviewerAccountId: row.reviewer_account_id, reviewerClaimed, projectStatus: row.project_status, importState: row.import_state,
     ownerAccountId: row.owner_account_id,
   };
@@ -76,6 +87,18 @@ export async function readInstallationDemoProfile(
   if (!linked || linked.projectStatus !== 'ACTIVE' || linked.importState !== 'COMPLETE') return;
   const { cloudId, jiraProjectId, issueTypeId, reviewerAccountId, reviewerClaimed } = linked;
   return { cloudId, jiraProjectId, issueTypeId, reviewerAccountId, reviewerClaimed };
+}
+
+// Action invocations know the site and actor before resolving an optional project alias.
+// Use the published binding only as the selector for the caller's usual Jira and SQL checks.
+export async function readInstallationDemoProjectId(
+  context: unknown, query = executeSql, runtime: () => Runtime = getAppContext,
+  ready = () => isSchemaReady(INSTALLATION_DEMO_SCHEMA_VERSION), enabled = process.env.CTX_SELF_SERVICE_DEMO_ENABLED,
+): Promise<string | undefined> {
+  const scope = verifiedInstallationSite(context, runtime, enabled);
+  if (!scope || !await ready()) return;
+  const linked = await readSetup(scope, query);
+  if (linked?.projectStatus === 'ACTIVE' && linked.importState === 'COMPLETE') return linked.jiraProjectId;
 }
 
 export async function reserveInstallationDemoSetup(scope: InstallationDemoContext, issueTypeId: string, query = executeSql): Promise<boolean> {

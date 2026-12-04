@@ -2,7 +2,7 @@ import { NeedsAuthenticationError } from '@forge/api';
 import type { Overview, OverviewAlertDetail, OverviewErrorCode, OverviewMetric, OverviewSource } from '../../shared/overview';
 import { isDateOnly, isIssueKey, isRecord } from '../data/jira/normalize';
 import { overviewResolvers } from '../overview/resolvers';
-import { actorFrom, resolveJiraProjectReference, rovoProjectContext } from './context';
+import { actorFrom, agentProjectRouting, rovoProjectContext } from './context';
 
 type Filter = 'summary' | 'overdue' | 'milestones' | 'a17';
 type Dependencies = Pick<typeof overviewResolvers, 'get' | 'agentA17'>;
@@ -32,7 +32,7 @@ function fromOverviewError(code: OverviewErrorCode) {
   return fail(code === 'UNAVAILABLE' ? 'TEMPORARILY_UNAVAILABLE' : 'NOT_AVAILABLE');
 }
 
-function readSelectors(payload: unknown): { jiraProjectId: string; filter: Filter } | undefined {
+function readSelectors(payload: unknown): { projectRef: unknown; filter: Filter } | undefined {
   if (!isRecord(payload) || !Object.hasOwn(payload, 'jiraProjectId')) return undefined;
   // Rovo adds its own metadata to the payload. Select only the declared inputs;
   // the action gets identity separately from the trusted invocation context.
@@ -41,8 +41,7 @@ function readSelectors(payload: unknown): { jiraProjectId: string; filter: Filte
   const normalized = input?.trim().toLowerCase() ?? 'summary';
   const filter = normalized === 'a-17' ? 'a17' : normalized;
   if (filter !== 'summary' && filter !== 'overdue' && filter !== 'milestones' && filter !== 'a17') return undefined;
-  const jiraProjectId = resolveJiraProjectReference(payload.jiraProjectId);
-  return jiraProjectId ? { jiraProjectId, filter } : undefined;
+  return { projectRef: payload.jiraProjectId, filter };
 }
 
 function utcString(value: string | null | undefined) {
@@ -129,9 +128,11 @@ export function createReadProjectEvidence(dependencies: Dependencies = overviewR
     if (!actor) return fail('AUTH_REQUIRED');
     const selectors = readSelectors(payload);
     if (!selectors) return fail('INVALID_REFERENCE');
-    const { jiraProjectId, filter } = selectors;
-    const request = { payload: {}, context: rovoProjectContext(actor, jiraProjectId) };
+    const { projectRef, filter } = selectors;
     try {
+      const jiraProjectId = await agentProjectRouting.resolveProject(projectRef, actor);
+      if (!jiraProjectId) return fail('INVALID_REFERENCE');
+      const request = { payload: {}, context: rovoProjectContext(actor, jiraProjectId) };
       if (filter !== 'a17') {
         const response = await dependencies.get(request);
         if (!response.ok) return fromOverviewError(response.error.code);

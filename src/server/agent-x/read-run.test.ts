@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Distribution, StatisticsSummary } from '../../domain/futuros/statistics';
 import type { FuturosRun } from '../../shared/futuros';
+import { createAgentProjectRouting } from './context';
 import { createReadFuturosResult } from './read-run';
 
 const runId = '11111111-2222-4333-8444-555555555555';
@@ -74,6 +75,39 @@ test('Agent X uses the authorized read service and projects only published aggre
   assert.equal(output.result.costCents.percentiles.p80, '4606500000');
   assert.deepEqual(output.result.success.joint.wilson95, [0.342, 1]);
   assert.doesNotMatch(JSON.stringify(output), /histogram|seed|logical|foreign|invoking-account/);
+});
+
+test('a self-service PED citation uses the bound project and only links an authorized result', async () => {
+  const cloudId = '12345678-2222-4333-8444-555555555555';
+  const demoContext = { ...context, installContext: `ari:cloud:jira::site/${cloudId}` };
+  const appId = '99999999-2222-4333-8444-555555555555';
+  const environmentId = '88888888-2222-4333-8444-555555555555';
+  const routing = createAgentProjectRouting({
+    legacy: () => ({ cloudId: '76543210-2222-4333-8444-555555555555', jiraProjectId: '10500' }),
+    readBoundProject: async (actor) => actor.installContext === demoContext.installContext ? selectors.jiraProjectId : undefined,
+    runtime: () => ({ appAri: { appId, toString: () => appId }, environmentAri: { environmentId, toString: () => environmentId } }),
+  });
+  let reads = 0;
+  const action = createReadFuturosResult(async (request) => {
+    reads += 1;
+    if (JSON.stringify(request.context) !== JSON.stringify({ accountId: 'invoking-account',
+      installContext: demoContext.installContext, extension: { project: { id: selectors.jiraProjectId } } })) {
+      return { ok: false, error: { code: 'FORBIDDEN', message: 'scope' }, requestId: 'forbidden' };
+    }
+    return { ok: true, data: run, requestId: 'published' };
+  }, routing);
+  for (const jiraProjectId of ['PED', selectors.jiraProjectId]) {
+    const output = await action({ runId, jiraProjectId }, demoContext);
+    assert.ok(output.ok && output.status === 'SUCCEEDED');
+    assert.equal(output.reference.url, `/jira/software/projects/PED/apps/${appId}/${environmentId}/futuros/${runId}`);
+  }
+  const foreign = await action({ runId, jiraProjectId: 'PED', context: demoContext }, context);
+  assert.ok(!foreign.ok && foreign.error.code === 'INVALID_REFERENCE');
+  assert.equal(reads, 2);
+  const control = await action({ runId, jiraProjectId: '10500' }, demoContext);
+  assert.ok(!control.ok && control.error.code === 'NOT_AVAILABLE');
+  assert.doesNotMatch(JSON.stringify(control), /\/futuros\//);
+  assert.equal(reads, 3);
 });
 
 test('denied reads are indistinguishable and authorized pending runs expose only their state', async () => {

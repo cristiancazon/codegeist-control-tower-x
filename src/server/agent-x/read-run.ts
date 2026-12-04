@@ -3,7 +3,7 @@ import type { Distribution, StatisticsSummary } from '../../domain/futuros/stati
 import type { FuturosFailure, FuturosRun } from '../../shared/futuros';
 import { isRecord } from '../data/jira/normalize';
 import { getRun } from '../futuros/resolvers';
-import { actorFrom, authorizedRunPath, isRunReference, resolveJiraProjectReference, rovoProjectContext } from './context';
+import { actorFrom, agentProjectRouting, isRunReference, rovoProjectContext } from './context';
 
 const statusMessages = {
   AUTH_REQUIRED: 'Se requiere una sesión autorizada para consultar Futuros en Jira.',
@@ -19,12 +19,6 @@ function fail(code: ActionFailure) {
   return { ok: false as const, error: { code, message: statusMessages[code] } };
 }
 
-function selectorsFrom(payload: unknown) {
-  if (!isRecord(payload) || !isRunReference(payload.runId)) return;
-  const jiraProjectId = resolveJiraProjectReference(payload.jiraProjectId);
-  if (jiraProjectId) return { runId: payload.runId, jiraProjectId };
-}
-
 function errorFrom(code: FuturosFailure): ActionFailure {
   if (code === 'AUTH_REQUIRED') return 'AUTH_REQUIRED';
   return code === 'UNAVAILABLE' || code === 'RATE_LIMITED' ? 'TEMPORARILY_UNAVAILABLE' : 'NOT_AVAILABLE';
@@ -38,10 +32,9 @@ function success({ probability, wilson95, bounds, unknown }: StatisticsSummary['
   return { probability, wilson95, bounds, unknown };
 }
 
-function projectedRun(run: FuturosRun, requestId: string, jiraProjectId: string) {
-  const path = authorizedRunPath(jiraProjectId, run.id);
+function projectedRun(run: FuturosRun, requestId: string, collectionPath?: string) {
   const reference = { source: 'Futuros' as const, runId: run.id, scenarioId: run.scenarioId, snapshotId: run.snapshotId,
-    ...(path ? { url: path } : {}) };
+    ...(collectionPath ? { url: `${collectionPath}/${run.id}` } : {}) };
   if (run.status !== 'SUCCEEDED') return { ok: true as const, status: run.status, reference, requestId };
   if (!run.result || !run.resultHash || !run.snapshotAsOf) return fail('NOT_AVAILABLE');
 
@@ -62,20 +55,22 @@ function projectedRun(run: FuturosRun, requestId: string, jiraProjectId: string)
   };
 }
 
-export function createReadFuturosResult(read: ReadRun = getRun) {
+export function createReadFuturosResult(read: ReadRun = getRun, routing = agentProjectRouting) {
   return async (payload: unknown, context: unknown) => {
     const actor = actorFrom(context);
     if (!actor) return fail('AUTH_REQUIRED');
-    const selectors = selectorsFrom(payload);
-    if (!selectors) return fail('INVALID_REFERENCE');
+    if (!isRecord(payload) || !isRunReference(payload.runId)) return fail('INVALID_REFERENCE');
+    const runId = payload.runId;
     try {
+      const jiraProjectId = await routing.resolveProject(payload.jiraProjectId, actor);
+      if (!jiraProjectId) return fail('INVALID_REFERENCE');
       // The existing read boundary revalidates Jira Browse as the current user,
       // project membership, source visibility and the published snapshot.
-      const response = await read({ payload: { runId: selectors.runId },
-        context: rovoProjectContext(actor, selectors.jiraProjectId) });
+      const response = await read({ payload: { runId }, context: rovoProjectContext(actor, jiraProjectId) });
       if (!response.ok) return fail(errorFrom(response.error.code));
-      if (response.data.id !== selectors.runId) return fail('NOT_AVAILABLE');
-      return projectedRun(response.data, response.requestId, selectors.jiraProjectId);
+      if (response.data.id !== runId) return fail('NOT_AVAILABLE');
+      const collectionPath = await routing.authorizedRunCollectionPath(actor, jiraProjectId);
+      return projectedRun(response.data, response.requestId, collectionPath);
     } catch (error) {
       return fail(error instanceof NeedsAuthenticationError ? 'AUTH_REQUIRED' : 'TEMPORARILY_UNAVAILABLE');
     }

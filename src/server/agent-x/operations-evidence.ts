@@ -2,7 +2,7 @@ import api, { NeedsAuthenticationError, route } from '@forge/api';
 import type { OperationsField, OperationsLink, OperationsSource } from '../../shared/operations';
 import { isDateOnly, isIssueKey, isRecord } from '../data/jira/normalize';
 import { operationsResolvers } from '../operations/resolvers';
-import { actorFrom, resolveJiraProjectReference, rovoProjectContext } from './context';
+import { actorFrom, agentProjectRouting, rovoProjectContext } from './context';
 
 const focusOptions = ['assets', 'logistics', 'contractors', 'hse', 'financial'] as const;
 const recordCode = /^[A-Z0-9_-]{1,48}$/;
@@ -20,7 +20,7 @@ type ErrorCode = keyof typeof publicErrors;
 type Evidence = { sourceType: 'JIRA' | 'FORGE'; sourceId: string; label: string; observedAt: string | null; url?: string };
 type Dependencies = {
   read: typeof operationsResolvers;
-  resolveProject: typeof resolveJiraProjectReference;
+  resolveProject: typeof agentProjectRouting.resolveProject;
   jiraOrigin: () => Promise<string | undefined>;
 };
 
@@ -134,7 +134,7 @@ function registeredDelay(fields: OperationsField[]) {
 const searchText = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('es-AR');
 
 export function createOperationsEvidence({
-  read = operationsResolvers, resolveProject = resolveJiraProjectReference, jiraOrigin = readJiraOrigin,
+  read = operationsResolvers, resolveProject = agentProjectRouting.resolveProject, jiraOrigin = readJiraOrigin,
 }: Partial<Dependencies> = {}) {
   async function readOperationalExposure(payload: unknown, context: unknown) {
     const actor = actorFrom(context);
@@ -147,7 +147,7 @@ export function createOperationsEvidence({
     }
 
     try {
-      const projectId = await resolveProject(projectSelector(payload));
+      const projectId = await resolveProject(projectSelector(payload), actor);
       if (!projectId) return failure('INVALID_REFERENCE');
       const scoped = rovoProjectContext(actor, projectId);
       if (itemRef) {
@@ -210,7 +210,7 @@ export function createOperationsEvidence({
     }
 
     try {
-      const projectId = await resolveProject(projectSelector(payload));
+      const projectId = await resolveProject(projectSelector(payload), actor);
       if (!projectId) return failure('INVALID_REFERENCE');
       const scoped = rovoProjectContext(actor, projectId);
       const response = await read.list({ context: scoped, payload: { section: 'knowledge' } });

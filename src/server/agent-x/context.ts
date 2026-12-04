@@ -1,11 +1,17 @@
 import { getAppContext } from '@forge/api';
 import { demoProjectKey, fixture } from '../data/bootstrap/fixture';
+import { readInstallationDemoProjectId } from '../data/bootstrap/installation';
 import { isJiraId, isRecord, isText } from '../data/jira/normalize';
 
 const accountIdPattern = /^[^\s\p{Cc}]{1,128}$/u;
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
 type RovoActor = { accountId: string; installContext: string };
+type AgentRouting = {
+  readBoundProject: (context: RovoActor) => Promise<string | undefined>;
+  runtime: () => Pick<ReturnType<typeof getAppContext>, 'appAri' | 'environmentAri'>;
+  legacy: () => { cloudId?: string; jiraProjectId?: string };
+};
 
 export function actorFrom(context: unknown): RovoActor | undefined {
   if (!isRecord(context) || context.accountType === 'anonymous' || !isText(context.installContext, 512)) return;
@@ -39,14 +45,40 @@ export function isRunReference(value: unknown): value is string {
   return typeof value === 'string' && uuidPattern.test(value);
 }
 
-export function authorizedRunPath(jiraProjectId: string, runId: string): string | undefined {
-  if (jiraProjectId !== process.env.CTX_DEMO_JIRA_PROJECT_ID || !isRunReference(runId)) return;
-  try {
-    const { appAri, environmentAri } = getAppContext();
-    if (!uuidPattern.test(appAri.appId) || !uuidPattern.test(environmentAri.environmentId)) return;
-    return '/jira/software/projects/' + demoProjectKey + '/apps/' + appAri.appId +
-      '/' + environmentAri.environmentId + '/futuros/' + runId;
-  } catch {
-    return;
+export function createAgentProjectRouting({
+  readBoundProject = readInstallationDemoProjectId,
+  runtime = getAppContext,
+  legacy = () => ({ cloudId: process.env.CTX_DEMO_CLOUD_ID, jiraProjectId: process.env.CTX_DEMO_JIRA_PROJECT_ID }),
+}: Partial<AgentRouting> = {}) {
+  function legacyProject(actor: RovoActor) {
+    const { cloudId, jiraProjectId } = legacy();
+    if (cloudId && actor.installContext === `ari:cloud:jira::site/${cloudId}` && isJiraId(jiraProjectId)) {
+      return jiraProjectId;
+    }
   }
+
+  return {
+    async resolveProject(value: unknown, actor: RovoActor) {
+      const numericId = resolveJiraProjectReference(value, '');
+      if (numericId) return numericId;
+      if (typeof value !== 'string' || value.length > 64 ||
+          (value.trim() !== demoProjectKey && value.trim() !== fixture.project.id)) return;
+      return legacyProject(actor) ?? await readBoundProject(actor);
+    },
+
+    // Call only after the existing per-user Futuros read or comparison succeeds.
+    async authorizedRunCollectionPath(actor: RovoActor, jiraProjectId: string) {
+      try {
+        if (jiraProjectId !== legacyProject(actor) && jiraProjectId !== await readBoundProject(actor)) return;
+        const { appAri, environmentAri } = runtime();
+        if (!uuidPattern.test(appAri.appId) || !uuidPattern.test(environmentAri.environmentId)) return;
+        return '/jira/software/projects/' + demoProjectKey + '/apps/' + appAri.appId +
+          '/' + environmentAri.environmentId + '/futuros';
+      } catch {
+        return;
+      }
+    },
+  };
 }
+
+export const agentProjectRouting = createAgentProjectRouting();

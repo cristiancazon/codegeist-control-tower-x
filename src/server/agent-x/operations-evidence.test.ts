@@ -6,7 +6,7 @@ import { createOperationsEvidence } from './operations-evidence';
 const observedAt = '2026-11-24T08:00:00.000Z';
 const context = { principal: { accountId: 'verified-actor' }, installContext: 'ari:cloud:jira::site/example' };
 const selector = { projectRef: 'PED' };
-const resolveProject = (value: unknown) => value === 'PED' ? '10202' : undefined;
+const resolveProject = async (value: unknown) => value === 'PED' ? '10202' : undefined;
 const sources: OperationsSource[] = [
   { source: 'FORGE', state: 'READY', quality: 'SYNTHETIC', observedAt, detail: 'Only the protocol metadata is shared.' },
   { source: 'JIRA', state: 'READY', quality: 'LIVE', observedAt, detail: '' },
