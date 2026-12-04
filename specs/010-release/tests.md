@@ -84,3 +84,9 @@ Para el ensayo de instalación independiente se consultó si la organización de
 ### Candidato de staging del 4 de diciembre de 2026
 
 La revisión `aa908af` amplió las referencias de Futuros en Agent X a las demos vinculadas por instalación. `npm run check` pasó 175 pruebas, lint, tipos y compilación. GitHub Actions aprobó la revisión. `forge deploy -e staging --non-interactive` publicó **3.3.0** con Forge lint sin incidencias. La validación en Rovo Chat del sitio independiente queda pendiente. [Pruebas de Agent X](../007-agent-x/tests.md#referencias-en-instalaciones-independientes) · [CI del candidato](https://github.com/cristiancazon/codegeist-control-tower-x/actions/runs/47394286172).
+
+### Preparación del sitio Jira independiente
+
+El 4 de diciembre, Forge confirmó una demo independiente activa. Una sesión administradora de esa demo abrió Jira y vio **Preguntar a Rovo**. La búsqueda de `PED` devolvió cero coincidencias antes de crear el proyecto **Patagonia Energy Development Demo**, un Kanban gestionado por el equipo con acceso privado. La vista Lista mostró **0 actividades** después de la creación.
+
+Se configuró `CTX_SELF_SERVICE_DEMO_ENABLED=true` en staging y `forge deploy -e staging --non-interactive` publicó **3.4.0** con Forge lint aprobado. Se verificó la ausencia de `CTX_PRIVACY_REPORTING_ENABLED`. El siguiente control de CT010-02 requiere instalar en el sitio independiente con una cuenta que reúna permisos de colaborador de la app y de administrador del sitio. La carga y la aceptación con Rovo siguen pendientes. [Permisos de colaboradores en Forge](https://developer.atlassian.com/platform/forge/contributors/) · [Variables de entorno](https://developer.atlassian.com/platform/forge/cli-reference/variables-set/).
