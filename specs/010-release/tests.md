@@ -100,3 +100,5 @@ El primer intento de consultar el plan de carga devolvió `FORBIDDEN` antes de i
 La regresión de validación de instalación cubre invocaciones legítimas sin el resumen opcional, resúmenes incompatibles, valores inyectados en el contexto del cliente y el vínculo por instalación en Agent X. [Pruebas de validación](../../src/server/data/bootstrap/installation.test.ts).
 
 Staging **3.5.0** se desplegó desde `7f28412`, con **177 pruebas** y Forge lint aprobados. El plan siguió bloqueado en el sitio independiente. El registro de staging confirmó que la invocación traía un ARI Jira y un identificador de instalación válidos. El bloqueo se produjo al leer el resumen del runtime. [CI de 3.5.0](https://github.com/cristiancazon/codegeist-control-tower-x/actions/runs/48001855431).
+
+Staging **3.6.0** se desplegó desde `4989fd9`, con **178 pruebas** y Forge lint aprobados. Jira volvió a rechazar el plan al comprobar el resumen del runtime. Se verificó por separado que la cuenta revisora podía abrir `PED` y Control Tower X con su acceso de Lector. [CI de 3.6.0](https://github.com/cristiancazon/codegeist-control-tower-x/actions/runs/48003063469).

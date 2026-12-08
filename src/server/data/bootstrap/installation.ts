@@ -22,48 +22,64 @@ type SetupRow = {
 
 const jiraSite = /^ari:cloud:jira::site\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const installationPrefix = 'ari:cloud:ecosystem::installation/';
+const confluenceSitePrefix = 'ari:cloud:confluence::site/';
+type SiteMatch = 'MATCH' | 'FOREIGN_JIRA' | 'CONFLUENCE' | 'UNKNOWN';
+type SummaryProblem = 'WRONG_ARI' | 'WRONG_CONTEXTS' | 'OPAQUE_ARI' | 'OPAQUE_CONTEXTS';
 
-function matchesSite(entry: unknown, siteAri: string, cloudId: string) {
-  if (typeof entry === 'string') return entry === siteAri;
-  if (!isRecord(entry) || (entry.cloudId !== undefined && entry.cloudId !== cloudId) ||
-      (entry.resourceOwner !== undefined && entry.resourceOwner !== 'jira')) return false;
-  if (typeof entry.toString === 'function' && entry.toString !== Object.prototype.toString) {
-    return entry.toString() === siteAri;
+function formattedAri(value: unknown): unknown {
+  if (typeof value === 'string') return value;
+  if (isRecord(value) && typeof value.toString === 'function' && value.toString !== Object.prototype.toString) {
+    return value.toString();
   }
-  // A serialized ContextAri can lose its formatter. Cloud ID alone cannot identify the product.
-  return entry.cloudId === cloudId && entry.resourceOwner === 'jira';
 }
 
-function matchesInstallationAri(ari: unknown, installationId: string) {
-  const expected = `ari:cloud:ecosystem::installation/${installationId}`;
-  if (typeof ari === 'string') return ari === expected;
-  if (!isRecord(ari) || (ari.installationId !== undefined && ari.installationId !== installationId) ||
-      (ari.resourceId !== undefined && ari.resourceId !== installationId)) return false;
-  // Forge's generic ARI has a formatter and resourceId, but no installationId getter.
-  if (typeof ari.toString === 'function' && ari.toString !== Object.prototype.toString) {
-    return ari.toString() === expected;
+function compareSite(entry: unknown, siteAri: string, cloudId: string): SiteMatch {
+  const text = formattedAri(entry) ?? (isRecord(entry) ? entry.id : undefined);
+  const fields = isRecord(entry) ? entry : {};
+  const cloudMatches = fields.cloudId == null || fields.cloudId === cloudId;
+  const productMatches = fields.resourceOwner == null || fields.resourceOwner === 'jira';
+  if (text === siteAri) return cloudMatches && productMatches ? 'MATCH' : 'FOREIGN_JIRA';
+  if (typeof text === 'string' && jiraSite.test(text)) return 'FOREIGN_JIRA';
+  if (fields.resourceOwner === 'jira' && typeof fields.cloudId === 'string' && uuid.test(fields.cloudId)) {
+    return cloudMatches ? 'MATCH' : 'FOREIGN_JIRA';
   }
-  return ari.installationId === installationId;
+  if ((fields.resourceOwner === 'confluence' && typeof fields.cloudId === 'string' && uuid.test(fields.cloudId)) ||
+      (typeof text === 'string' && text.startsWith(confluenceSitePrefix) && uuid.test(text.slice(confluenceSitePrefix.length)))) {
+    return 'CONFLUENCE';
+  }
+  return 'UNKNOWN';
 }
 
-function matchesInstallation(summary: unknown, installationId: string, siteAri: string, cloudId: string) {
-  if (summary === undefined || summary === null) return true;
-  if (!isRecord(summary) || !Array.isArray(summary.contexts)) return false;
-  return matchesInstallationAri(summary.ari, installationId) &&
-    summary.contexts.some((entry: unknown) => matchesSite(entry, siteAri, cloudId));
+function checkInstallation(summary: unknown, installationId: string, siteAri: string, cloudId: string): SummaryProblem | undefined {
+  if (summary == null) return;
+  if (!isRecord(summary)) return 'OPAQUE_ARI';
+  const { ari, contexts } = summary;
+  const text = formattedAri(ari);
+  const fields = isRecord(ari) ? ari : {};
+  const expected = installationPrefix + installationId;
+  if ((fields.installationId != null && fields.installationId !== installationId) ||
+      (typeof text === 'string' && text.startsWith(installationPrefix) && text !== expected) ||
+      ((text === expected || fields.resourceType === 'installation') && fields.resourceId != null &&
+        fields.resourceId !== installationId)) return 'WRONG_ARI';
+  const sites = Array.isArray(contexts) ? contexts.map((entry: unknown) => compareSite(entry, siteAri, cloudId)) : [];
+  if (sites.includes('FOREIGN_JIRA') && !sites.includes('MATCH')) return 'WRONG_CONTEXTS';
+  if (sites.length > 0 && sites.every((site) => site === 'CONFLUENCE')) return 'WRONG_CONTEXTS';
+  if (text !== expected && fields.installationId !== installationId) return 'OPAQUE_ARI';
+  if (!sites.includes('MATCH')) return 'OPAQUE_CONTEXTS';
 }
 
 function verifiedInstallationSite(
-  context: unknown, runtime: () => Runtime = getAppContext, enabled = process.env.CTX_SELF_SERVICE_DEMO_ENABLED,
+  context: unknown, runtime: () => Runtime, enabled: string | undefined,
 ): InstallationSite | undefined {
   if (!isRecord(context)) return;
   const actor = readDemoActor(context);
   if (!actor) return;
   const current = runtime();
   if (current.environmentType !== 'STAGING' && current.environmentType !== 'PRODUCTION') return;
-  function report(code: 'FLAG_DISABLED' | 'INVALID_JIRA_CONTEXT' | 'INVALID_INSTALLATION_ID' |
-    'RUNTIME_INSTALLATION_CONTEXT_MISMATCH' | 'INVOCATION_INSTALLATION_CONTEXT_MISMATCH'): undefined {
-    if (current.environmentType === 'STAGING') console.info(JSON.stringify({ operation: 'demo.installationGuard', code }));
+  function report(code: 'FLAG_DISABLED' | 'INVALID_JIRA_CONTEXT' | 'INVALID_INSTALLATION_ID' | SummaryProblem,
+    source?: 'RUNTIME' | 'INVOCATION'): undefined {
+    if (current.environmentType === 'STAGING') console.info(JSON.stringify({ operation: 'demo.installationGuard', code, source }));
     return undefined;
   }
   if (enabled !== 'true') return report('FLAG_DISABLED');
@@ -73,12 +89,12 @@ function verifiedInstallationSite(
   if (!siteAri || !cloudId) return report('INVALID_JIRA_CONTEXT');
   const installationId = current.installationAri?.installationId;
   if (typeof installationId !== 'string' || !uuid.test(installationId)) return report('INVALID_INSTALLATION_ID');
-  // Installation summaries are optional. Any summary Forge provides must agree with the invocation.
-  if (!matchesInstallation(current.installation, installationId, siteAri, cloudId)) {
-    return report('RUNTIME_INSTALLATION_CONTEXT_MISMATCH');
-  }
-  if (!matchesInstallation(context.installation, installationId, siteAri, cloudId)) {
-    return report('INVOCATION_INSTALLATION_CONTEXT_MISMATCH');
+  // Forge's backend invocation is authoritative. An unreadable optional summary cannot corroborate it.
+  const reported = [['RUNTIME', current.installation], ['INVOCATION', context.installation]] as const;
+  for (const [source, summary] of reported) {
+    const result = checkInstallation(summary, installationId, siteAri, cloudId);
+    if (result === 'WRONG_ARI' || result === 'WRONG_CONTEXTS') return report(result, source);
+    if (result) report(result, source);
   }
   return { actor, cloudId };
 }

@@ -47,9 +47,8 @@ test('the server invocation binds optional installation summaries and rejects ex
   for (const wrong of [
     { ...summary, ari: 'ari:cloud:ecosystem::installation/other' },
     { ...summary, ari: { installationId, toString: () => 'ari:cloud:ecosystem::installation/other' } },
+    { ...summary, contexts: [{ cloudId: '44444444-2222-3333-4444-555555555555', resourceOwner: 'jira' }] },
     { ...summary, contexts: [{ cloudId, resourceOwner: 'confluence' }] },
-    { ...summary, contexts: [] },
-    { ...summary, contexts: [{ cloudId }] },
   ]) {
     assert.equal(installationDemoContext({ ...context, installation: wrong }, withoutSummary, 'true'), undefined);
   }
@@ -63,6 +62,18 @@ test('the server invocation binds optional installation summaries and rejects ex
     withoutSummary, 'true'), undefined);
 });
 
+test('an unreadable optional summary leaves the authenticated Jira invocation authoritative', () => {
+  for (const installation of [
+    null, {}, { ari: '[object Object]', contexts: [{ cloudId }] },
+    { ari: installationAri, contexts: [] },
+    { ari: installationAri, contexts: [{ cloudId, resourceOwner: 'confluence' }, {}] },
+  ]) {
+    const hostedRuntime = () => ({ ...withoutSummary(), installation });
+    assert.deepEqual(installationDemoContext({ ...context, installation }, hostedRuntime, 'true'), scope);
+    assert.equal(installationDemoContext({ ...context, installation, installContext: undefined }, hostedRuntime, 'true'), undefined);
+  }
+});
+
 test('generic Forge ARIs bind by their exact formatter without the typed installationId or cloudId getters', () => {
   const jira = { resourceOwner: 'jira', resourceId: cloudId, toString: () => siteAri };
   const genericAri = { resourceId: installationId, toString: installationAri.toString };
@@ -73,7 +84,8 @@ test('generic Forge ARIs bind by their exact formatter without the typed install
   const differentFormat = { ...installation, ari: { ...genericAri, toString: () => siteAri } };
   const differentResource = { ...installation, ari: { ...genericAri, resourceId: cloudId } };
   const foreignProduct = { ...installation, contexts: [{ ...jira, resourceOwner: 'confluence' }] };
-  for (const mismatch of [differentFormat, differentResource, foreignProduct]) {
+  assert.deepEqual(installationDemoContext(context, () => ({ ...withoutSummary(), installation: differentFormat }), 'true'), scope);
+  for (const mismatch of [differentResource, foreignProduct]) {
     assert.equal(installationDemoContext(context, () => ({ ...withoutSummary(), installation: mismatch }), 'true'), undefined);
   }
 });
