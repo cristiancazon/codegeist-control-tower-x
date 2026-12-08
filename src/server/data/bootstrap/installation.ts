@@ -8,7 +8,7 @@ import { INSTALLATION_DEMO_SCHEMA_VERSION } from './installation-schema';
 
 export const installationDemoProjectName = 'Patagonia Energy Development Demo';
 
-type Runtime = { environmentType: string; installation?: { contexts: readonly { cloudId?: string; toString(): string }[] } };
+type Runtime = Pick<ReturnType<typeof getAppContext>, 'environmentType' | 'installationAri' | 'installation'>;
 type InstallationSite = { actor: string; cloudId: string };
 export type InstallationDemoContext = InstallationSite & { jiraProjectId: string };
 export type InstallationDemoProfile = {
@@ -21,17 +21,57 @@ type SetupRow = {
 };
 
 const jiraSite = /^ari:cloud:jira::site\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+function matchesSite(entry: unknown, siteAri: string, cloudId: string) {
+  if (typeof entry === 'string') return entry === siteAri;
+  if (!isRecord(entry) || (entry.cloudId !== undefined && entry.cloudId !== cloudId) ||
+      (entry.resourceOwner !== undefined && entry.resourceOwner !== 'jira')) return false;
+  if (typeof entry.toString === 'function' && entry.toString !== Object.prototype.toString) {
+    return entry.toString() === siteAri;
+  }
+  // A serialized ContextAri can lose its formatter. Cloud ID alone cannot identify the product.
+  return entry.cloudId === cloudId && entry.resourceOwner === 'jira';
+}
+
+function matchesInstallation(summary: unknown, installationId: string, siteAri: string, cloudId: string) {
+  if (summary === undefined || summary === null) return true;
+  if (!isRecord(summary) || !Array.isArray(summary.contexts)) return false;
+  const { ari } = summary;
+  const expectedAri = `ari:cloud:ecosystem::installation/${installationId}`;
+  const sameInstallation = typeof ari === 'string' ? ari === expectedAri : isRecord(ari) &&
+    ari.installationId === installationId && (typeof ari.toString !== 'function' ||
+      ari.toString === Object.prototype.toString || ari.toString() === expectedAri);
+  return sameInstallation && summary.contexts.some((entry: unknown) => matchesSite(entry, siteAri, cloudId));
+}
 
 function verifiedInstallationSite(
   context: unknown, runtime: () => Runtime = getAppContext, enabled = process.env.CTX_SELF_SERVICE_DEMO_ENABLED,
 ): InstallationSite | undefined {
-  if (enabled !== 'true' || !isRecord(context) || typeof context.installContext !== 'string') return;
+  if (!isRecord(context)) return;
   const actor = readDemoActor(context);
-  const [siteAri, cloudId] = jiraSite.exec(context.installContext) ?? [];
-  if (!actor || !cloudId) return;
+  if (!actor) return;
   const current = runtime();
-  if ((current.environmentType !== 'STAGING' && current.environmentType !== 'PRODUCTION') ||
-      !current.installation?.contexts.some((entry) => entry.cloudId === cloudId && entry.toString() === siteAri)) return;
+  if (current.environmentType !== 'STAGING' && current.environmentType !== 'PRODUCTION') return;
+  function report(code: 'FLAG_DISABLED' | 'INVALID_JIRA_CONTEXT' | 'INVALID_INSTALLATION_ID' |
+    'RUNTIME_INSTALLATION_CONTEXT_MISMATCH' | 'INVOCATION_INSTALLATION_CONTEXT_MISMATCH'): undefined {
+    if (current.environmentType === 'STAGING') console.info(JSON.stringify({ operation: 'demo.installationGuard', code }));
+    return undefined;
+  }
+  if (enabled !== 'true') return report('FLAG_DISABLED');
+  // The resolver and Rovo handler supply these values from Forge's backend invocation context.
+  // The client payload is never a source for this site or account.
+  const [siteAri, cloudId] = typeof context.installContext === 'string' ? jiraSite.exec(context.installContext) ?? [] : [];
+  if (!siteAri || !cloudId) return report('INVALID_JIRA_CONTEXT');
+  const installationId = current.installationAri?.installationId;
+  if (typeof installationId !== 'string' || !uuid.test(installationId)) return report('INVALID_INSTALLATION_ID');
+  // Installation summaries are optional. Any summary Forge provides must agree with the invocation.
+  if (!matchesInstallation(current.installation, installationId, siteAri, cloudId)) {
+    return report('RUNTIME_INSTALLATION_CONTEXT_MISMATCH');
+  }
+  if (!matchesInstallation(context.installation, installationId, siteAri, cloudId)) {
+    return report('INVOCATION_INSTALLATION_CONTEXT_MISMATCH');
+  }
   return { actor, cloudId };
 }
 

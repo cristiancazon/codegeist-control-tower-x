@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
+import Resolver from '@forge/resolver';
 import type { Result } from '@forge/sql';
+import { actorFrom } from '../../agent-x/context';
 import type { executeSql, SqlParameter } from '../sql/client';
 import { demoProjectKey, fixture, fixtureHash } from './fixture';
 import { fixtureMigrations } from './schema';
@@ -11,11 +13,15 @@ import { hasConflictingInstallationDemoSetup, installationDemoContext, readInsta
 
 const cloudId = '11111111-2222-3333-4444-555555555555';
 const siteAri = `ari:cloud:jira::site/${cloudId}`;
+const installationId = '33333333-2222-3333-4444-555555555555';
+const installationAri = { installationId, toString: () => `ari:cloud:ecosystem::installation/${installationId}` };
 const jiraProjectId = '10202';
 const context = { installContext: siteAri, accountId: 'setup-owner', extension: { project: { id: jiraProjectId } } };
 const scope = { actor: context.accountId, cloudId, jiraProjectId };
 const runtime = (environmentType = 'STAGING', productAri = siteAri, runtimeCloud = cloudId) => () =>
-  ({ environmentType, installation: { contexts: [{ cloudId: runtimeCloud, toString: () => productAri }] } });
+  ({ environmentType, installationAri, installation: { ari: installationAri,
+    contexts: [{ cloudId: runtimeCloud, toString: () => productAri }] } });
+const withoutSummary = () => ({ environmentType: 'STAGING', installationAri });
 const trusted = (received: unknown) => installationDemoContext(received, runtime(), 'true');
 const ready = async () => true;
 
@@ -29,6 +35,43 @@ test('installation onboarding derives Jira site, project and actor from verified
   assert.equal(trusted({ ...context, accountType: 'anonymous' }), undefined);
   assert.equal(trusted({ ...context, extension: { project: { id: 'PED' } } }), undefined);
   assert.equal(trusted({ installContext: siteAri, payload: { accountId: 'setup-owner', jiraProjectId } }), undefined);
+});
+
+test('the server invocation binds optional installation summaries and rejects explicit disagreement', () => {
+  assert.deepEqual(installationDemoContext(context, withoutSummary, 'true'), scope);
+  const withoutCloudId = () => ({ ...withoutSummary(), installation: { ari: installationAri,
+    contexts: [{ toString: () => siteAri }] } });
+  assert.deepEqual(installationDemoContext(context, withoutCloudId, 'true'), scope);
+  const summary = { ari: installationAri.toString(), contexts: [{ cloudId, resourceOwner: 'jira' }] };
+  assert.deepEqual(installationDemoContext({ ...context, installation: summary }, runtime(), 'true'), scope);
+  for (const wrong of [
+    { ...summary, ari: 'ari:cloud:ecosystem::installation/other' },
+    { ...summary, ari: { installationId, toString: () => 'ari:cloud:ecosystem::installation/other' } },
+    { ...summary, contexts: [{ cloudId, resourceOwner: 'confluence' }] },
+    { ...summary, contexts: [] },
+    { ...summary, contexts: [{ cloudId }] },
+  ]) {
+    assert.equal(installationDemoContext({ ...context, installation: wrong }, withoutSummary, 'true'), undefined);
+  }
+  const otherId = '44444444-2222-3333-4444-555555555555';
+  assert.equal(installationDemoContext(context, () => ({ ...runtime()(),
+    installationAri: { installationId: otherId, toString: () => `ari:cloud:ecosystem::installation/${otherId}` } }),
+  'true'), undefined);
+  assert.equal(installationDemoContext(context, () => ({ ...withoutSummary(),
+    installationAri: { installationId: 'invalid', toString: () => 'invalid' } }), 'true'), undefined);
+  assert.equal(installationDemoContext({ ...context, installContext: `ari:cloud:confluence::site/${cloudId}` },
+    withoutSummary, 'true'), undefined);
+});
+
+test('the Forge resolver wrapper takes actor, installation ARI and summary from the backend invocation', async () => {
+  const resolve = new Resolver().define('setup', ({ context: invocation }) =>
+    installationDemoContext(invocation, withoutSummary, 'true')).getDefinitions();
+  const forged = { ...context, installContext: 'ari:cloud:jira::site/22222222-2222-3333-4444-555555555555',
+    accountId: 'forged-actor', installation: { ari: 'forged', contexts: [] } };
+  const request = { call: { functionKey: 'setup', payload: forged }, context: forged };
+  assert.deepEqual(await resolve(request, { installContext: siteAri, principal: { accountId: context.accountId } }), scope);
+  assert.equal(await resolve({ ...request, context }, { principal: { accountId: context.accountId } }), undefined);
+  assert.equal(await resolve({ ...request, context }, { installContext: siteAri }), undefined);
 });
 
 function localDatabase(t: { after(callback: () => void): void }) {
@@ -97,14 +140,20 @@ test('a profile is unavailable until v4 is ready and surfaces actual SQL errors'
 
 test('a Rovo invocation without project context resolves only its own completed installation binding', async (t) => {
   const { db, query, reserveImport, finish } = localDatabase(t);
-  const actionContext = { accountId: 'rovo-actor', installContext: siteAri };
-  const bound = (received: unknown) => readInstallationDemoProjectId(received, query, runtime(), ready, 'true');
+  const actionContext = actorFrom({ principal: { accountId: 'rovo-actor' }, installContext: siteAri });
+  const bound = (received: unknown) => readInstallationDemoProjectId(received, query, withoutSummary, ready, 'true');
+  assert.ok(actionContext);
   assert.equal(await bound(actionContext), undefined);
   reserveImport();
   assert.equal(await reserveInstallationDemoSetup(scope, '10001', query), true);
   assert.equal(await bound(actionContext), undefined);
   finish();
   assert.equal(await bound(actionContext), jiraProjectId);
+  const mismatchedSummary = actorFrom({ ...actionContext, installation: {
+    ari: 'ari:cloud:ecosystem::installation/44444444-2222-3333-4444-555555555555', contexts: [siteAri],
+  } });
+  assert.ok(mismatchedSummary);
+  assert.equal(await bound(mismatchedSummary), undefined);
   assert.equal(await bound({ ...actionContext, accountId: undefined, payload: actionContext }), undefined);
   assert.equal(await bound({ ...actionContext, installContext: siteAri.replace(cloudId, 'other') }), undefined);
   assert.equal(await readInstallationDemoProjectId(actionContext, query, runtime('DEVELOPMENT'), ready, 'true'), undefined);

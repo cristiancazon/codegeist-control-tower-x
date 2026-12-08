@@ -6,7 +6,7 @@ import { isJiraId, isRecord, isText } from '../data/jira/normalize';
 const accountIdPattern = /^[^\s\p{Cc}]{1,128}$/u;
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type RovoActor = { accountId: string; installContext: string };
+type RovoActor = { accountId: string; installContext: string; installation?: unknown };
 type AgentRouting = {
   readBoundProject: (context: RovoActor) => Promise<string | undefined>;
   runtime: () => Pick<ReturnType<typeof getAppContext>, 'appAri' | 'environmentAri'>;
@@ -20,7 +20,8 @@ export function actorFrom(context: unknown): RovoActor | undefined {
   if (direct !== undefined && principal !== undefined && direct !== principal) return;
   const accountId = direct ?? principal;
   if (typeof accountId !== 'string' || !accountIdPattern.test(accountId)) return;
-  return { accountId, installContext: context.installContext };
+  return { accountId, installContext: context.installContext,
+    ...(context.installation === undefined ? {} : { installation: context.installation }) };
 }
 
 export function resolveJiraProjectReference(

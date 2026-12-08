@@ -90,3 +90,11 @@ La revisión `aa908af` amplió las referencias de Futuros en Agent X a las demos
 El 4 de diciembre, Forge confirmó una demo independiente activa. Una sesión administradora de esa demo abrió Jira y vio **Preguntar a Rovo**. La búsqueda de `PED` devolvió cero coincidencias antes de crear el proyecto **Patagonia Energy Development Demo**, un Kanban gestionado por el equipo con acceso privado. La vista Lista mostró **0 actividades** después de la creación.
 
 Se configuró `CTX_SELF_SERVICE_DEMO_ENABLED=true` en staging y `forge deploy -e staging --non-interactive` publicó **3.4.0** con Forge lint aprobado. Se verificó la ausencia de `CTX_PRIVACY_REPORTING_ENABLED`. El siguiente control de CT010-02 requiere instalar en el sitio independiente con una cuenta que reúna permisos de colaborador de la app y de administrador del sitio. La carga y la aceptación con Rovo siguen pendientes. [Permisos de colaboradores en Forge](https://developer.atlassian.com/platform/forge/contributors/) · [Variables de entorno](https://developer.atlassian.com/platform/forge/cli-reference/variables-set/).
+
+### Instalación y primer acceso en el sitio independiente del 8 de diciembre de 2026
+
+`forge install -e staging --product jira --major-version 3 --confirm-scopes --non-interactive` confirmó la instalación de **3.4.0** en el sitio Jira independiente y pidió los tres permisos del perfil de evaluación. Se retiró la administración temporal del sitio a la cuenta instaladora y se comprobó que conservaba el rol Lector en el proyecto privado de prueba. Desde la cuenta administradora del proyecto, **Estado de la instalación** mostró **Operativa**, con Jira y Rovo verificados.
+
+El primer intento de consultar el plan de carga devolvió `FORBIDDEN` antes de iniciar la carga. El proyecto conservó sus **0 ítems**. Se volvió a comprobar que `CTX_SELF_SERVICE_DEMO_ENABLED=true` estaba configurado en staging.
+
+La regresión de validación de instalación cubre invocaciones legítimas sin el resumen opcional, resúmenes incompatibles, valores inyectados en el contexto del cliente y el vínculo por instalación en Agent X. [Pruebas de validación](../../src/server/data/bootstrap/installation.test.ts).
