@@ -7,14 +7,14 @@ Cada tarea entrega código y evidencia en la etapa de implementación. Mantener 
 - Dependencia. Dependencias declaradas del spec.
 - Entrega. Preparar checklist de entrega, resumen de cambios y matriz de riesgos.
 - Verificación. Ejecutar [CT010-01](tests.md#ct010-01) y guardar evidencia de [AC010-01](acceptance.md#ac010-01).
-- Estado. El candidato `4553563` pasó 173 pruebas en local y en CI, y Forge lo publicó como staging **3.0.0**. Producción sigue en **2.0.0**, con el recorrido de aprobación y creación verificado en Forge development y los fallos controlados verificados en staging.
+- Estado. El candidato `aaf218e` pasó 179 pruebas en local y en CI. Forge publicó staging **3.7.0** y se verificó el recorrido completo en una instalación Jira independiente. [Evidencia del ensayo](tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026)
 
 ### T010-02 · Instalación como jurado
 
 - Dependencia. Revisar salida de `T010-01`.
 - Entrega. Ensayar en sitio comparable, corregir accesos y documentar las instrucciones verificadas.
 - Verificación. Ejecutar [CT010-02](tests.md#ct010-02) y guardar evidencia de [AC010-02](acceptance.md#ac010-02).
-- Estado. QA recibió Forge staging **3.0.0** con el nuevo permiso. Forge SQL confirmó la migración y Jira conservó los 120 ítems de PED. El ensayo anterior sin Rovo verificó S2, la aprobación por otra cuenta y el rechazo de escritura tras revocar el permiso. Quedan pendientes el recorrido con Rovo habilitado, la comprobación del proyecto de control y la validación del enlace para el jurado. [Tutorial ilustrado](../../docs/tutorial.md)
+- Estado. En staging **3.7.0**, una instalación independiente confirmó 120 ítems, la comparación de Futuros y la cita de Agent X con Rovo habilitado. La aprobación humana por otra cuenta y la creación de un único correctivo quedaron verificadas. Quedan pendientes la comprobación del proyecto de control y la validación del enlace de producción. [Evidencia del ensayo](tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026) · [Tutorial ilustrado](../../docs/tutorial.md)
 
 ### T010-03 · Ensayo y evidencia
 
