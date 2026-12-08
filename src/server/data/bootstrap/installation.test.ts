@@ -63,6 +63,21 @@ test('the server invocation binds optional installation summaries and rejects ex
     withoutSummary, 'true'), undefined);
 });
 
+test('generic Forge ARIs bind by their exact formatter without the typed installationId or cloudId getters', () => {
+  const jira = { resourceOwner: 'jira', resourceId: cloudId, toString: () => siteAri };
+  const genericAri = { resourceId: installationId, toString: installationAri.toString };
+  const installation = { ari: genericAri, contexts: [jira] };
+  const hostedRuntime = () => ({ ...withoutSummary(), installation });
+  assert.deepEqual(installationDemoContext(context, hostedRuntime, 'true'), scope);
+  assert.deepEqual(installationDemoContext({ ...context, installation }, hostedRuntime, 'true'), scope);
+  const differentFormat = { ...installation, ari: { ...genericAri, toString: () => siteAri } };
+  const differentResource = { ...installation, ari: { ...genericAri, resourceId: cloudId } };
+  const foreignProduct = { ...installation, contexts: [{ ...jira, resourceOwner: 'confluence' }] };
+  for (const mismatch of [differentFormat, differentResource, foreignProduct]) {
+    assert.equal(installationDemoContext(context, () => ({ ...withoutSummary(), installation: mismatch }), 'true'), undefined);
+  }
+});
+
 test('the Forge resolver wrapper takes actor, installation ARI and summary from the backend invocation', async () => {
   const resolve = new Resolver().define('setup', ({ context: invocation }) =>
     installationDemoContext(invocation, withoutSummary, 'true')).getDefinitions();

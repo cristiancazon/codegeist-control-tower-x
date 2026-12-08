@@ -98,3 +98,5 @@ Se configuró `CTX_SELF_SERVICE_DEMO_ENABLED=true` en staging y `forge deploy -e
 El primer intento de consultar el plan de carga devolvió `FORBIDDEN` antes de iniciar la carga. El proyecto conservó sus **0 ítems**. Se volvió a comprobar que `CTX_SELF_SERVICE_DEMO_ENABLED=true` estaba configurado en staging.
 
 La regresión de validación de instalación cubre invocaciones legítimas sin el resumen opcional, resúmenes incompatibles, valores inyectados en el contexto del cliente y el vínculo por instalación en Agent X. [Pruebas de validación](../../src/server/data/bootstrap/installation.test.ts).
+
+Staging **3.5.0** se desplegó desde `7f28412`, con **177 pruebas** y Forge lint aprobados. El plan siguió bloqueado en el sitio independiente. El registro de staging confirmó que la invocación traía un ARI Jira y un identificador de instalación válidos. El bloqueo se produjo al leer el resumen del runtime. [CI de 3.5.0](https://github.com/cristiancazon/codegeist-control-tower-x/actions/runs/48001855431).

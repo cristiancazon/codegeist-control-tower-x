@@ -8,7 +8,7 @@ import { INSTALLATION_DEMO_SCHEMA_VERSION } from './installation-schema';
 
 export const installationDemoProjectName = 'Patagonia Energy Development Demo';
 
-type Runtime = Pick<ReturnType<typeof getAppContext>, 'environmentType' | 'installationAri' | 'installation'>;
+type Runtime = Pick<ReturnType<typeof getAppContext>, 'environmentType' | 'installationAri'> & { installation?: unknown };
 type InstallationSite = { actor: string; cloudId: string };
 export type InstallationDemoContext = InstallationSite & { jiraProjectId: string };
 export type InstallationDemoProfile = {
@@ -34,15 +34,23 @@ function matchesSite(entry: unknown, siteAri: string, cloudId: string) {
   return entry.cloudId === cloudId && entry.resourceOwner === 'jira';
 }
 
+function matchesInstallationAri(ari: unknown, installationId: string) {
+  const expected = `ari:cloud:ecosystem::installation/${installationId}`;
+  if (typeof ari === 'string') return ari === expected;
+  if (!isRecord(ari) || (ari.installationId !== undefined && ari.installationId !== installationId) ||
+      (ari.resourceId !== undefined && ari.resourceId !== installationId)) return false;
+  // Forge's generic ARI has a formatter and resourceId, but no installationId getter.
+  if (typeof ari.toString === 'function' && ari.toString !== Object.prototype.toString) {
+    return ari.toString() === expected;
+  }
+  return ari.installationId === installationId;
+}
+
 function matchesInstallation(summary: unknown, installationId: string, siteAri: string, cloudId: string) {
   if (summary === undefined || summary === null) return true;
   if (!isRecord(summary) || !Array.isArray(summary.contexts)) return false;
-  const { ari } = summary;
-  const expectedAri = `ari:cloud:ecosystem::installation/${installationId}`;
-  const sameInstallation = typeof ari === 'string' ? ari === expectedAri : isRecord(ari) &&
-    ari.installationId === installationId && (typeof ari.toString !== 'function' ||
-      ari.toString === Object.prototype.toString || ari.toString() === expectedAri);
-  return sameInstallation && summary.contexts.some((entry: unknown) => matchesSite(entry, siteAri, cloudId));
+  return matchesInstallationAri(summary.ari, installationId) &&
+    summary.contexts.some((entry: unknown) => matchesSite(entry, siteAri, cloudId));
 }
 
 function verifiedInstallationSite(
