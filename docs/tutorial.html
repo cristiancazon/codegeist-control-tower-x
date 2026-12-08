@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An illustrated English and Spanish walkthrough of Control Tower X in Jira Cloud.">
+  <title>Control Tower X · User guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #202e2c;
+      background: #fbfaf6;
+      --ink: #16332e;
+      --muted: #4c605b;
+      --accent: #246050;
+      --line: #d8ded5;
+      --surface: #fff;
+      --soft: #edf3eb;
+      --width: 76rem;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; line-height: 1.65; }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    a:hover { color: var(--ink); }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #9b5726; outline-offset: 4px; }
+    p, ol, ul, dl { margin: 0 0 1rem; }
+    li + li { margin-block-start: .6rem; }
+    strong { color: var(--ink); }
+    h1, h2, h3 { margin: 0; color: var(--ink); line-height: 1.1; }
+    h1, h2 { letter-spacing: -.045em; }
+    h1 { font-size: clamp(2.55rem, 6vw, 5.1rem); }
+    h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
+    h3 { font-size: 1.1rem; }
+    [id] { scroll-margin-block-start: 5.3rem; }
+    code, pre { font-family: Consolas, "Liberation Mono", monospace; }
+    code {
+      border-radius: .25rem;
+      background: #eaf0e9;
+      color: #203f36;
+      padding: .08em .28em;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: .8rem 0 1rem;
+      padding: 1rem 1.15rem;
+      color: #effaf5;
+      background: #16332e;
+      border-radius: .55rem;
+      font-size: .9rem;
+    }
+    pre code { color: inherit; background: transparent; padding: 0; }
+
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--line);
+      background: #fbfaf6;
+    }
+    .bar-inner {
+      min-height: 4.2rem;
+      max-width: var(--width);
+      margin-inline: auto;
+      padding: .55rem clamp(1rem, 4vw, 2rem);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .6rem 1rem;
+    }
+    .brand, .languages { display: flex; align-items: center; gap: .55rem; }
+    .brand { font-weight: 750; letter-spacing: -.025em; color: var(--ink); }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: .35rem;
+      color: #fff;
+      background: var(--ink);
+      font-size: .95rem;
+    }
+    .languages a {
+      padding: .25rem .65rem;
+      border: 1px solid transparent;
+      border-radius: .35rem;
+      font-size: .88rem;
+    }
+    .languages [aria-current="true"] {
+      background: var(--soft);
+      border-color: var(--line);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .skip {
+      position: absolute;
+      inset: .6rem auto auto .7rem;
+      z-index: 3;
+      padding: .5rem .75rem;
+      background: var(--surface);
+      transform: translateY(-180%);
+    }
+    .skip:focus { transform: none; }
+
+    .guide { margin-inline: auto; max-width: var(--width); padding-inline: clamp(1rem, 4vw, 2rem); }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+      gap: clamp(1.5rem, 5vw, 4rem);
+      align-items: center;
+      padding-block: clamp(2.2rem, 6vw, 5.2rem) clamp(2.3rem, 5vw, 4.2rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      margin-bottom: .6rem;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .intro { font-size: 1.12rem; color: var(--muted); margin-block: 1rem 1.4rem; }
+    .hero-actions { display: flex; gap: .5rem 1rem; flex-wrap: wrap; align-items: center; }
+    .primary {
+      display: inline-block;
+      padding: .52rem .9rem;
+      border-radius: .38rem;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 650;
+    }
+    .primary:hover { color: #fff; background: var(--accent); }
+    figure { margin: 1.3rem 0 0; }
+    .hero figure { margin: 0; }
+    .screenshot a { display: block; }
+    .screenshot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      background: var(--surface);
+    }
+    .screenshot figcaption { margin-top: .5rem; color: var(--muted); font-size: .87rem; }
+    .installer { max-width: 39rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(1.1rem, 5vw, 4.3rem);
+      padding-block: 2.15rem 3rem;
+    }
+    .index {
+      position: sticky;
+      top: 5.2rem;
+      padding-left: 1rem;
+      border-left: 2px solid var(--line);
+    }
+    .index h2 { font-size: .91rem; margin-bottom: .65rem; letter-spacing: normal; }
+    .index ol { padding: 0; margin: 0; list-style: none; }
+    .index li { margin: 0; }
+    .index a {
+      display: block;
+      padding-block: .25rem;
+      font-size: .88rem;
+      line-height: 1.35;
+      text-decoration: none;
+      color: var(--muted);
+    }
+    .index a:hover { color: var(--ink); text-decoration: underline; }
+    .chapters { min-width: 0; }
+    section { padding-block: 0 2.25rem; }
+    section + section { border-top: 1px solid var(--line); padding-top: 2.2rem; }
+    section h2 { margin-bottom: .9rem; }
+    section ol, section ul { padding-inline-start: 1.4rem; }
+    section ol li::marker { color: var(--accent); font-weight: 700; }
+    .note, .example {
+      margin-block: 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      padding: .95rem 1.12rem;
+      background: var(--soft);
+    }
+    .note p, .example p { margin: .35rem 0 0; }
+    .example { background: var(--surface); }
+    .references, footer { font-size: .89rem; color: var(--muted); }
+    .table-scroll { overflow-x: auto; margin-block: 1rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    .results { min-width: 35rem; }
+    th, td { text-align: start; vertical-align: top; padding: .65rem .8rem; border-bottom: 1px solid var(--line); }
+    thead th { background: var(--soft); color: var(--ink); }
+    tbody th { font-weight: 650; color: var(--ink); }
+    .results td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .results tr:last-child { background: #f0f6ed; }
+    details { border-bottom: 1px solid var(--line); padding-block: .65rem; }
+    details summary { color: var(--ink); cursor: pointer; font-weight: 650; }
+    details p { margin: .4rem 0 0; }
+    footer { border-top: 1px solid var(--line); padding-block: 1.4rem 2.3rem; }
+
+    @media (max-width: 48rem) {
+      .hero, .layout { grid-template-columns: minmax(0, 1fr); }
+      .index { position: static; padding-left: 0; border-left: 0; }
+      .index ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15rem .75rem; }
+      .index a { padding-block: .36rem; }
+    }
+    @media (max-width: 27rem) {
+      .bar-inner { padding-inline: .85rem; }
+      .languages { gap: .12rem; }
+      .languages a { padding-inline: .35rem; }
+      th, td { padding-inline: .52rem; }
+    }
+    @media print {
+      body, .bar { background: #fff; }
+      .bar, .index, .hero-actions, .skip { display: none; }
+      .guide { padding: 0; }
+      .hero, .layout { display: block; }
+      .hero figure { margin-top: 1rem; }
+      h2, h3 { break-after: avoid; }
+      figure, table { break-inside: avoid; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" id="skip-link" href="#en-install">Skip to the guide</a>
+  <header class="bar">
+    <div class="bar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">X</span>Control Tower X</div>
+      <nav class="languages" aria-label="Guide language">
+        <a href="#en" data-language="en" lang="en" hreflang="en">English</a>
+        <a href="#es" data-language="es" lang="es" hreflang="es">Español</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <article class="guide" id="en" lang="en" aria-labelledby="en-title">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">User guide · Jira Cloud</p>
+          <h1 id="en-title">Use Control Tower X in Jira</h1>
+          <p class="intro">Install the app, trace the A-17 supply delay in the synthetic Patagonia project, compare three scenarios and create a corrective work item after a separate reviewer approves it.</p>
+          <nav class="hero-actions" aria-label="Start the walkthrough">
+            <a class="primary" href="#en-install">Start with installation</a>
+            <a href="#en-futuros">See example results</a>
+          </nav>
+        </div>
+        <figure class="screenshot">
+          <a href="tutorial-capturas/vista-general.jpg"><img src="tutorial-capturas/vista-general.jpg" width="1147" height="420" alt="The A-17 impact chain links work packages WP-048, WP-064 and WP-083 to lifting equipment EQ-017 and a 15-day delay."></a>
+          <figcaption>The A-17 impact chain in <span lang="es">Vista general</span>. Open the image to view it at full size.</figcaption>
+        </figure>
+      </header>
+
+      <div class="layout">
+        <nav class="index" aria-labelledby="en-index-title">
+          <h2 id="en-index-title">On this page</h2>
+          <ol>
+            <li><a href="#en-install">Install in Jira</a></li>
+            <li><a href="#en-setup">Prepare and load Patagonia</a></li>
+            <li><a href="#en-trace">Trace shipment A-17</a></li>
+            <li><a href="#en-futuros">Run and compare scenarios</a></li>
+            <li><a href="#en-agent">Ask Agent X</a></li>
+            <li><a href="#en-decisions">Review and create the corrective item</a></li>
+            <li><a href="#en-recovery">Resolve common problems</a></li>
+          </ol>
+        </nav>
+
+        <div class="chapters">
+          <section id="en-install" tabindex="-1">
+            <h2>Install in Jira</h2>
+            <p>Use a Jira Cloud test site and two Jira accounts. For Agent X, the site and the active account need access to Rovo Chat. The app labels shown in Spanish below are the labels used in the walkthrough.</p>
+            <ol>
+              <li><strong>Open the distribution link.</strong> Sign in as a Jira site administrator and open the Control Tower X link supplied by the demo operator.</li>
+              <li><strong>Review the listing.</strong> Check the app name, the privacy notice and the permissions. Production 3.0.0 requests <code>read:jira-work</code>, <code>write:jira-work</code> and <code>report:personal-data</code> for Atlassian's privacy reporting API.</li>
+              <li><strong>Select the test site.</strong> Choose <strong>Get app</strong>, select a Jira Cloud test site for a first installation of Control Tower X and choose <strong>Install</strong>. If the app is already present, check the installed environment or version with the site administrator.</li>
+              <li><strong>Check the environment.</strong> In your test project, look for <strong>Control Tower X</strong> in project navigation. The staging tab is labeled <strong lang="es">Control Tower X Entorno de ensayo</strong>.</li>
+            </ol>
+            <figure class="screenshot installer">
+              <a href="tutorial-capturas/instalacion.jpg"><img src="tutorial-capturas/instalacion.jpg" width="800" height="615" loading="lazy" alt="Historical Atlassian installation listing for Control Tower X with Get app, privacy details and Jira permissions."></a>
+              <figcaption>Historical installation screen for production 2.0.0. The current 3.0.0 listing also displays personal data reporting.</figcaption>
+            </figure>
+            <aside class="note">
+              <h3>What was verified</h3>
+              <p>The full walkthrough ran on staging 3.7.0 in an independent Jira demo site. Production 3.0.0 is deployed, and its distribution link was checked through site selection and validation. Jira detected the staging installation already on that site.</p>
+            </aside>
+            <p class="references"><a href="https://developer.atlassian.com/platform/forge/distribute-your-apps/">Atlassian installation guide</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/PRIVACY.md">Privacy notice</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#producción-300-y-enlace-de-jira">Release evidence</a></p>
+          </section>
+
+          <section id="en-setup">
+            <h2>Prepare the test project and load Patagonia</h2>
+            <ol>
+              <li><strong>Create a private test project.</strong> Open Jira's project or space menu and choose <strong>Create space</strong>. Select the Kanban software template and the team-managed option. Enter <strong>Patagonia Energy Development Demo</strong> as the name and <code>PED</code> as the key. Keep it empty for the first load.</li>
+              <li><strong>Check the Task work type.</strong> Open the project's work type settings. Summary, description and labels must be editable on creation. Set the due date as optional and provide defaults for any other required fields.</li>
+              <li><strong>Set up the two accounts.</strong> Account A, the operator, needs permission to view and administer <code>PED</code> and create work items. In <strong>Space settings → Access</strong>, explicitly add account B, the reviewer, as a Jira Viewer so B can see the 120 items.</li>
+              <li><strong>Preview the load as A.</strong> Open Control Tower X from the project navigation. If Jira prompts for consent, review the access before continuing. In the app, choose <strong lang="es">Estado de la instalación → Datos de demostración → Ver plan de carga</strong>. Verify the project and the starting count of <strong>0 of 120</strong>.</li>
+              <li><strong>Confirm and load.</strong> Confirm that <code>PED</code> is dedicated to the demo and authorize creation of the 120 synthetic work items. Choose <strong lang="es">Cargar datos</strong>. This gives the operator the app's <code>ADMIN</code> role for the demo.</li>
+              <li><strong>Wait for publication.</strong> Use <strong lang="es">Actualizar estado</strong> while Forge saves the model. When the panel says <strong lang="es">Carga completa · 120 de 120 ítems vinculados</strong>, open the native Jira list and check the total. If a batch pauses, refresh the status and choose <strong lang="es">Reanudar carga</strong> as the same operator.</li>
+            </ol>
+            <p class="references"><a href="https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/">Jira project access and roles</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/plan.md#perfil-de-evaluación">Evaluation setup</a></p>
+          </section>
+
+          <section id="en-trace">
+            <h2>Trace the A-17 delay</h2>
+            <ol>
+              <li>Open <strong lang="es">Vista general</strong>, find <strong lang="es">Demora del suministro A-17</strong> and select <strong lang="es">Ver cadena de impacto</strong>.</li>
+              <li>Compare the baseline and revised delivery dates and check the data cutoff. The synthetic example moves the expected delivery from <strong>November 28 to December 13</strong>, a shift of <strong>15 days</strong>. The actual arrival has no recorded date.</li>
+              <li>Follow the references from receipt <code>WP-048</code> through lifting equipment <code>EQ-017</code>, installation <code>WP-064</code> and commissioning <code>WP-083</code>. Use <strong lang="es">Abrir A-17 en Logística</strong> for the shipment or <strong lang="es">Explorar proyecto</strong> for its work packages.</li>
+            </ol>
+            <aside class="example">
+              <h3>Example · Start from the receipt</h3>
+              <p>In <strong lang="es">Explorar proyecto</strong>, search for <code>A-17</code>, apply the filters and open <code>WP-048</code>. In the verified demo it linked to <code>PED-48</code>. Open its successor <code>WP-064</code> to find the commissioning dependency. Use the Jira keys assigned in your installation.</p>
+            </aside>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/003-dashboard/tests.md">A-17 trace evidence</a></p>
+          </section>
+
+          <section id="en-futuros">
+            <h2>Run and compare scenarios in Futuros</h2>
+            <ol>
+              <li>As A, open <strong>Futuros</strong>, confirm the assignment and choose <strong lang="es">Asignar mi rol PLANNER en PED</strong>.</li>
+              <li>Set <strong lang="es">Muestras</strong> to <strong>4,000</strong>. For this example use the shared seed <code>00000000000000000000000020261125</code>. The seed must contain 32 lowercase hexadecimal characters.</li>
+              <li>Choose <strong lang="es">Ejecutar S0, S1 y S2</strong>. Wait for <strong lang="es">Resultado publicado</strong> on all three runs. Check progress with <strong lang="es">Actualizar corridas activas</strong>.</li>
+              <li>Under <strong lang="es">Comparar corridas</strong>, choose S0 as the baseline and S1 and S2 as the alternatives. Click <strong lang="es">Comparar resultados</strong>. Check that the runs share the snapshot, model, seed and sample count.</li>
+              <li>Open S2. Review <strong lang="es">Origen y reproducibilidad</strong> for the snapshot, seed, model and result hash. Save the run identifier when citing the result.</li>
+            </ol>
+            <p>The example uses a <strong>30-day</strong> schedule target and a <strong>USD 46,195,000</strong> cost target. P80 is the 80th percentile of each metric. Joint success counts samples that meet both targets.</p>
+            <div class="table-scroll" role="region" aria-label="Patagonia scenario results" tabindex="0">
+              <table class="results">
+                <thead><tr><th scope="col">Scenario</th><th scope="col">Schedule P80</th><th scope="col">Cost P80</th><th scope="col">Both targets</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">S0 · Baseline</th><td>26 days</td><td>USD 46,065,000</td><td>100%</td></tr>
+                  <tr><th scope="row">S1 · 15-day supply delay</th><td>40 days</td><td>USD 46,232,500</td><td>0%</td></tr>
+                  <tr><th scope="row">S2 · Alternate supply</th><td>30 days</td><td>USD 46,177,500</td><td>93.48%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>In the model, S2 improves schedule P80 by 10 days versus S1. Its cost P80 is USD 112,500 above S0. Check these trade-offs against the cutoff and assumptions before proposing a change.</p>
+            <figure class="screenshot">
+              <a href="tutorial-capturas/futuros.jpg"><img src="tutorial-capturas/futuros.jpg" width="1100" height="545" loading="lazy" alt="Published S2 run showing 4,000 samples, 30 days for schedule P80, USD 46,177,500 for cost P80 and 93.48 percent joint success."></a>
+              <figcaption>A published S2 run using the November 24, 2026 cutoff. This screenshot comes from the development demo.</figcaption>
+            </figure>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/005-futuros-engine/plan.md">Futuros methodology</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026">Independent staging results</a></p>
+          </section>
+
+          <section id="en-agent">
+            <h2>Ask Agent X for evidence</h2>
+            <ol>
+              <li>From a published S2 run, expand <strong lang="es">Consultar a Agent X</strong> and select <strong lang="es">Abrir Agent X</strong>.</li>
+              <li>Use the prepared query or ask your own question. If the shortcut fails, use <strong lang="es">Copiar consulta</strong>, open <strong>Rovo Chat</strong> in Jira, select <strong>Agent X</strong> and paste the query.</li>
+              <li>Open a cited reference and compare the run ID, cutoff and P80 values against Futuros. Agent X reads evidence available to the active account. Futuros supplies the simulation values.</li>
+            </ol>
+            <h3>Sample prompt</h3>
+            <pre><code>Look up Futuros run &lt;RUN_ID&gt; in project PED. Explain the
+schedule P80, cost P80 and joint success rate. Cite the published
+run and identify its cutoff, assumptions and limitations.</code></pre>
+            <p>Replace <code>&lt;RUN_ID&gt;</code> with the identifier from the active run. Check availability under <strong lang="es">Estado de la instalación → Integraciones del proyecto → Actualizar integraciones</strong>. When Rovo is unavailable, use the Jira and Futuros references directly.</p>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/007-agent-x/tests.md">Agent X verification</a> · <a href="https://support.atlassian.com/organization-administration/docs/manage-rovo-access/">Manage Rovo access</a></p>
+          </section>
+
+          <section id="en-decisions">
+            <h2>Review and create the corrective item</h2>
+            <h3>Pair the reviewer</h3>
+            <ol>
+              <li><strong>B</strong> opens <strong lang="es">Decisiones → Configurar cuenta revisora → Generar código de revisión</strong> in their own Jira session. B shares the code privately with A within 15 minutes.</li>
+              <li><strong>A</strong> enters the code in <strong lang="es">Código de la otra cuenta</strong>, confirms the selected account and clicks <strong lang="es">Asignar cuenta revisora</strong>.</li>
+              <li><strong>B</strong> uses <strong lang="es">Actualizar estado de revisión → Activar revisión para mi cuenta</strong>. This grants the app's <code>APPROVER</code> and <code>VIEWER</code> roles for the demo.</li>
+            </ol>
+            <h3>Submit, review and confirm</h3>
+            <ol>
+              <li><strong>A</strong> opens the published S2 result and selects <strong lang="es">Preparar propuesta</strong>. Check the summary, description, evidence, the <code>PED</code> project and the Task destination. Click <strong lang="es">Enviar para aprobación</strong> and share the proposal link with B.</li>
+              <li><strong>B</strong> opens the proposal with their own account. Check the revision, content hash, source item and S2 run. Enter a reason and choose <strong lang="es">Aprobar propuesta</strong> or <strong lang="es">Rechazar propuesta</strong>.</li>
+              <li><strong>A</strong> refreshes the approved proposal with <strong lang="es">Actualizar propuesta</strong>, selects <strong lang="es">Preparar creación en Jira</strong> and then chooses <strong lang="es">Confirmar creación de incidencia</strong> once.</li>
+              <li>Open the linked work item when the app shows <strong lang="es">Incidencia confirmada en Jira</strong>. Check its project, description and S2 reference. Keep the proposal and work item links together for audit.</li>
+            </ol>
+            <aside class="example">
+              <h3>Example · Verify the result in Jira</h3>
+              <p>Sample review reason. “I checked the S2 evidence and the PED destination. I approve verifying alternate supply for A-17.”</p>
+              <p>The verified proposal was <strong lang="es">Evaluar mitigación del atraso A-17</strong>. Approval left Jira at <strong>120 items</strong>. The planner's confirmation created <code>PED-121</code>, taking the total to <strong>121</strong>. Jira returned one result for the proposal's correlation label.</p>
+              <pre><code>project = PED AND labels = "ctx-decision-&lt;PROPOSAL_ID&gt;"</code></pre>
+              <p>In Jira advanced search, replace <code>&lt;PROPOSAL_ID&gt;</code> with the ID at the end of the proposal link.</p>
+            </aside>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/009-decisions/tests.md">Approval and reconciliation tests</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026">Independent end-to-end evidence</a></p>
+          </section>
+
+          <section id="en-recovery">
+            <h2>Resolve common problems</h2>
+            <details>
+              <summary>The site is missing or the app is already installed</summary>
+              <p>Check the active site administrator account. Use a test site for a first installation or ask the administrator to check the app's existing environment and version.</p>
+            </details>
+            <details>
+              <summary>The load plan is unavailable, pending or paused</summary>
+              <p>Check the exact project name, <code>PED</code> key, empty project and Task fields. Ask the Forge operator to verify self-service is enabled for the environment. While tables are being prepared or Jira is rate limiting requests, wait as indicated and refresh the status. Resume with the original operator when the app offers it.</p>
+            </details>
+            <details>
+              <summary>The reviewer cannot activate or see the proposal</summary>
+              <p>Confirm B uses their own account, can see the 120 Jira work items and has been assigned by A. B should refresh their review status and activate the role. If an unassigned code expires, generate a new one.</p>
+            </details>
+            <details>
+              <summary>Runs are incompatible or comparison samples expired</summary>
+              <p>Run S0, S1 and S2 again with the same cutoff, model, seed and sample count. Individual simulation samples are retained for seven days.</p>
+            </details>
+            <details>
+              <summary>Jira denies creation or the approval has expired</summary>
+              <p>Check that A still has the Jira <strong>Create Issues</strong> permission and refresh the proposal. If the approval expired, prepare a new proposal from an eligible result and request another review.</p>
+            </details>
+            <details>
+              <summary>The creation status is uncertain</summary>
+              <p>Use <strong lang="es">Buscar incidencia en Jira</strong> from the existing proposal. Wait for reconciliation before attempting another creation. Check the exact correlation label to verify how many work items Jira has recorded.</p>
+            </details>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <p>For support, include the environment, app version, step and any support reference displayed in Jira. Send review codes only to the demo operator and keep private Jira content in its authorized channel.</p>
+        <a href="https://github.com/cristiancazon/codegeist-control-tower-x/issues">Report an issue</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md">Release evidence</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/README.md">Repository README</a>
+      </footer>
+    </article>
+
+    <article class="guide" id="es" lang="es" aria-labelledby="es-title">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Guía de uso · Jira Cloud</p>
+          <h1 id="es-title">Usá Control Tower X en Jira</h1>
+          <p class="intro">Instalá la app, seguí la demora de A-17 en el proyecto sintético Patagonia, compará tres escenarios y creá una incidencia correctiva después de que otra persona apruebe la propuesta.</p>
+          <nav class="hero-actions" aria-label="Inicio del recorrido">
+            <a class="primary" href="#es-instalacion">Empezar por la instalación</a>
+            <a href="#es-futuros">Ver resultados de ejemplo</a>
+          </nav>
+        </div>
+        <figure class="screenshot">
+          <a href="tutorial-capturas/vista-general.jpg"><img src="tutorial-capturas/vista-general.jpg" width="1147" height="420" alt="La cadena de impacto de A-17 vincula WP-048, WP-064 y WP-083 con el equipo de izaje EQ-017 y un atraso de 15 días."></a>
+          <figcaption>Cadena de impacto de A-17 en Vista general. Abrí la imagen para verla a tamaño completo.</figcaption>
+        </figure>
+      </header>
+
+      <div class="layout">
+        <nav class="index" aria-labelledby="es-index-title">
+          <h2 id="es-index-title">En esta página</h2>
+          <ol>
+            <li><a href="#es-instalacion">Instalar en Jira</a></li>
+            <li><a href="#es-preparacion">Preparar y cargar Patagonia</a></li>
+            <li><a href="#es-trazabilidad">Seguir el envío A-17</a></li>
+            <li><a href="#es-futuros">Ejecutar y comparar escenarios</a></li>
+            <li><a href="#es-agent">Consultar a Agent X</a></li>
+            <li><a href="#es-decisiones">Revisar y crear el correctivo</a></li>
+            <li><a href="#es-recuperacion">Resolver problemas comunes</a></li>
+          </ol>
+        </nav>
+
+        <div class="chapters">
+          <section id="es-instalacion" tabindex="-1">
+            <h2>Instalá la app en Jira</h2>
+            <p>Usá un sitio Jira Cloud de prueba y dos cuentas Jira. Para Agent X, el sitio y la cuenta activa necesitan acceso a Rovo Chat.</p>
+            <ol>
+              <li><strong>Abrí el enlace de distribución.</strong> Iniciá sesión como administrador del sitio Jira y abrí el enlace de Control Tower X que te entregó el responsable de la demo.</li>
+              <li><strong>Revisá la ficha.</strong> Comprobá el nombre, el aviso de privacidad y los permisos. Producción 3.0.0 solicita <code>read:jira-work</code>, <code>write:jira-work</code> y <code>report:personal-data</code> para la API de reporte de privacidad de Atlassian.</li>
+              <li><strong>Seleccioná el sitio de prueba.</strong> Elegí <strong lang="en">Get app</strong>, seleccioná un sitio Jira Cloud de prueba para una primera instalación de Control Tower X y elegí <strong lang="en">Install</strong>. Si la app ya está presente, consultá al administrador por el entorno o la versión instalada.</li>
+              <li><strong>Comprobá el entorno.</strong> Buscá <strong>Control Tower X</strong> en la navegación del proyecto. En staging, la pestaña se llama <strong>Control Tower X Entorno de ensayo</strong>.</li>
+            </ol>
+            <figure class="screenshot installer">
+              <a href="tutorial-capturas/instalacion.jpg"><img src="tutorial-capturas/instalacion.jpg" width="800" height="615" loading="lazy" alt="Ficha histórica de instalación de Control Tower X con el botón Get app, el aviso de privacidad y los permisos de Jira."></a>
+              <figcaption>Ficha histórica de producción 2.0.0. La ficha actual de 3.0.0 también muestra el permiso de reporte de datos personales.</figcaption>
+            </figure>
+            <aside class="note">
+              <h3>Qué se verificó</h3>
+              <p>El recorrido completo se hizo en staging 3.7.0 en un sitio Jira independiente. Producción 3.0.0 está desplegada y su enlace se comprobó hasta la selección y validación del sitio. Jira detectó la instalación de staging que ya estaba presente.</p>
+            </aside>
+            <p class="references"><a href="https://developer.atlassian.com/platform/forge/distribute-your-apps/">Instalación según Atlassian</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/PRIVACY.md">Aviso de privacidad</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#producción-300-y-enlace-de-jira">Evidencia de publicación</a></p>
+          </section>
+
+          <section id="es-preparacion">
+            <h2>Prepará el proyecto y cargá Patagonia</h2>
+            <ol>
+              <li><strong>Creá un proyecto privado de prueba.</strong> En el menú de proyectos o espacios de Jira, elegí <strong>Crear espacio</strong>. Seleccioná la plantilla de software Kanban y la opción gestionada por el equipo. Escribí <strong>Patagonia Energy Development Demo</strong> como nombre y <code>PED</code> como clave. Mantenelo vacío hasta la primera carga.</li>
+              <li><strong>Revisá el tipo Tarea.</strong> Abrí la configuración de tipos de trabajo del proyecto. Jira debe permitir editar resumen, descripción y etiquetas al crear. Dejá la fecha de vencimiento como opcional y configurá valores predeterminados para los demás campos obligatorios.</li>
+              <li><strong>Prepará las dos cuentas.</strong> La cuenta A, operadora, necesita ver y administrar <code>PED</code> y crear ítems. En <strong>Configuración del espacio → Acceso</strong>, agregá explícitamente la cuenta B, revisora, con el rol Jira <strong>Lector</strong> para que vea los 120 ítems.</li>
+              <li><strong>Consultá el plan como A.</strong> Abrí Control Tower X desde la navegación del proyecto. Si Jira pide consentimiento, revisá el acceso antes de continuar. Dentro de la app, elegí <strong>Estado de la instalación → Datos de demostración → Ver plan de carga</strong>. Comprobá el destino y el estado inicial de <strong>0 de 120</strong>.</li>
+              <li><strong>Confirmá la carga.</strong> Confirmá que <code>PED</code> es exclusivo para la demo y autorizá la creación de los 120 ítems sintéticos. Elegí <strong>Cargar datos</strong>. La carga establece el rol <code>ADMIN</code> de la app para la cuenta operadora.</li>
+              <li><strong>Esperá la publicación.</strong> Usá <strong>Actualizar estado</strong> mientras Forge guarda el modelo. Cuando veas <strong>Carga completa · 120 de 120 ítems vinculados</strong>, comprobá el total en la lista nativa de Jira. Si se interrumpe un lote, actualizá el estado y elegí <strong>Reanudar carga</strong> con la misma cuenta.</li>
+            </ol>
+            <p class="references"><a href="https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/">Acceso y roles Jira</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/plan.md#perfil-de-evaluación">Configuración de evaluación</a></p>
+          </section>
+
+          <section id="es-trazabilidad">
+            <h2>Seguí la demora de A-17</h2>
+            <ol>
+              <li>Abrí <strong>Vista general</strong>, buscá <strong>Demora del suministro A-17</strong> y elegí <strong>Ver cadena de impacto</strong>.</li>
+              <li>Compará la fecha inicial y la prevista y revisá el corte de datos. En el ejemplo sintético, la entrega prevista pasa del <strong>28 de noviembre al 13 de diciembre</strong>, un corrimiento de <strong>15 días</strong>. El arribo real figura sin fecha.</li>
+              <li>Seguí las referencias desde la recepción <code>WP-048</code> hasta el equipo de izaje <code>EQ-017</code>, el montaje <code>WP-064</code> y el comisionado <code>WP-083</code>. Usá <strong>Abrir A-17 en Logística</strong> para ver el envío o <strong>Explorar proyecto</strong> para sus paquetes de trabajo.</li>
+            </ol>
+            <aside class="example">
+              <h3>Ejemplo · Partí de la recepción</h3>
+              <p>En <strong>Explorar proyecto</strong>, buscá <code>A-17</code>, aplicá los filtros y abrí <code>WP-048</code>. En la demo verificada estaba vinculado a <code>PED-48</code>. Abrí su sucesor <code>WP-064</code> para encontrar la dependencia del comisionado. Usá las claves Jira que correspondan a tu instalación.</p>
+            </aside>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/003-dashboard/tests.md">Evidencia de la cadena de A-17</a></p>
+          </section>
+
+          <section id="es-futuros">
+            <h2>Ejecutá y compará escenarios en Futuros</h2>
+            <ol>
+              <li>Como A, abrí <strong>Futuros</strong>, confirmá la asignación y elegí <strong>Asignar mi rol PLANNER en PED</strong>.</li>
+              <li>Ingresá <strong>4.000</strong> en <strong>Muestras</strong>. Para este ejemplo, usá la <strong>Semilla compartida</strong> <code>00000000000000000000000020261125</code>. La semilla debe tener 32 caracteres hexadecimales en minúscula.</li>
+              <li>Elegí <strong>Ejecutar S0, S1 y S2</strong>. Esperá <strong>Resultado publicado</strong> en las tres corridas. Podés consultar el avance con <strong>Actualizar corridas activas</strong>.</li>
+              <li>En <strong>Comparar corridas</strong>, elegí S0 como base y S1 y S2 como alternativas. Pulsá <strong>Comparar resultados</strong>. Verificá que las corridas compartan snapshot, modelo, semilla y cantidad de muestras.</li>
+              <li>Abrí S2. En <strong>Origen y reproducibilidad</strong>, revisá el snapshot, la semilla, el modelo y la huella del resultado. Guardá el identificador de la corrida para citarla.</li>
+            </ol>
+            <p>El ejemplo usa un objetivo de plazo de <strong>30 días</strong> y de costo de <strong>USD 46.195.000</strong>. P80 es el percentil 80 de cada métrica. El cumplimiento conjunto cuenta las muestras que cumplen ambos objetivos.</p>
+            <div class="table-scroll" role="region" aria-label="Resultados de los escenarios de Patagonia" tabindex="0">
+              <table class="results">
+                <thead><tr><th scope="col">Escenario</th><th scope="col">Plazo P80</th><th scope="col">Costo P80</th><th scope="col">Ambos objetivos</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">S0 · Plan base</th><td>26 días</td><td>USD 46.065.000</td><td>100 %</td></tr>
+                  <tr><th scope="row">S1 · Atraso de suministro de 15 días</th><td>40 días</td><td>USD 46.232.500</td><td>0 %</td></tr>
+                  <tr><th scope="row">S2 · Suministro alternativo</th><td>30 días</td><td>USD 46.177.500</td><td>93,48 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>En el modelo, S2 mejora el plazo P80 en 10 días frente a S1. Su costo P80 supera a S0 en USD 112.500. Contrastá estos cambios con el corte y los supuestos antes de proponer una medida.</p>
+            <figure class="screenshot">
+              <a href="tutorial-capturas/futuros.jpg"><img src="tutorial-capturas/futuros.jpg" width="1100" height="545" loading="lazy" alt="Corrida publicada de S2 con 4.000 muestras, plazo P80 de 30 días, costo P80 de USD 46.177.500 y cumplimiento conjunto de 93,48 por ciento."></a>
+              <figcaption>Corrida publicada de S2 con corte al 24 de noviembre de 2026. La captura corresponde a la demo de desarrollo.</figcaption>
+            </figure>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/005-futuros-engine/plan.md">Metodología de Futuros</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026">Resultados de staging independiente</a></p>
+          </section>
+
+          <section id="es-agent">
+            <h2>Consultá la evidencia con Agent X</h2>
+            <ol>
+              <li>Desde una corrida publicada de S2, expandí <strong>Consultar a Agent X</strong> y seleccioná <strong>Abrir Agent X</strong>.</li>
+              <li>Usá la consulta preparada o escribí tu pregunta. Si el acceso directo falla, elegí <strong>Copiar consulta</strong>, abrí <strong>Rovo Chat</strong> en Jira, seleccioná <strong>Agent X</strong> y pegá la consulta.</li>
+              <li>Abrí una referencia citada y contrastá el ID de corrida, el corte y los valores P80 con Futuros. Agent X lee la evidencia accesible a la cuenta activa. Los valores de simulación provienen de Futuros.</li>
+            </ol>
+            <h3>Consulta de ejemplo</h3>
+            <pre><code>Consultá en Futuros la corrida &lt;ID_DE_CORRIDA&gt; del proyecto PED.
+Explicá el plazo P80, el costo P80 y el cumplimiento conjunto.
+Citá la corrida publicada e indicá su corte, supuestos y límites.</code></pre>
+            <p>Reemplazá <code>&lt;ID_DE_CORRIDA&gt;</code> por el identificador de la corrida. Comprobá la disponibilidad en <strong>Estado de la instalación → Integraciones del proyecto → Actualizar integraciones</strong>. Si Rovo está deshabilitado, abrí directamente las referencias de Jira y Futuros.</p>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/007-agent-x/tests.md">Verificación de Agent X</a> · <a href="https://support.atlassian.com/organization-administration/docs/manage-rovo-access/">Gestionar acceso a Rovo</a></p>
+          </section>
+
+          <section id="es-decisiones">
+            <h2>Revisá y creá el correctivo</h2>
+            <h3>Vinculá la cuenta revisora</h3>
+            <ol>
+              <li><strong>B</strong> abre <strong>Decisiones → Configurar cuenta revisora → Generar código de revisión</strong> con su propia sesión Jira. B comparte el código con A por un canal privado dentro de los 15 minutos.</li>
+              <li><strong>A</strong> ingresa el código en <strong>Código de la otra cuenta</strong>, confirma la asignación y pulsa <strong>Asignar cuenta revisora</strong>.</li>
+              <li><strong>B</strong> elige <strong>Actualizar estado de revisión → Activar revisión para mi cuenta</strong>. La cuenta obtiene los roles <code>APPROVER</code> y <code>VIEWER</code> de la app para la demo.</li>
+            </ol>
+            <h3>Enviá, revisá y confirmá</h3>
+            <ol>
+              <li><strong>A</strong> abre el resultado publicado de S2 y selecciona <strong>Preparar propuesta</strong>. Revisa resumen, descripción, evidencia, proyecto <code>PED</code> y tipo Tarea. Elige <strong>Enviar para aprobación</strong> y comparte con B el enlace de la propuesta.</li>
+              <li><strong>B</strong> abre la propuesta con su cuenta. Revisa la revisión, la huella del contenido, el ítem de origen y la corrida S2. Escribe un motivo y selecciona <strong>Aprobar propuesta</strong> o <strong>Rechazar propuesta</strong>.</li>
+              <li><strong>A</strong> refresca la propuesta aprobada con <strong>Actualizar propuesta</strong>, elige <strong>Preparar creación en Jira</strong> y pulsa una vez <strong>Confirmar creación de incidencia</strong>.</li>
+              <li>Cuando la app muestra <strong>Incidencia confirmada en Jira</strong>, abrí el ítem y verificá su proyecto, descripción y referencia a S2. Guardá los enlaces de la propuesta y del correctivo para auditoría.</li>
+            </ol>
+            <aside class="example">
+              <h3>Ejemplo · Verificá el resultado en Jira</h3>
+              <p>Motivo de revisión de ejemplo. «Verifiqué la evidencia de S2 y el destino PED. Apruebo verificar el suministro alternativo para A-17».</p>
+              <p>La propuesta verificada fue <strong>Evaluar mitigación del atraso A-17</strong>. Después de aprobarla, Jira conservó <strong>120 ítems</strong>. La confirmación del proponente creó <code>PED-121</code> y el total pasó a <strong>121</strong>. Jira devolvió un resultado para la etiqueta de correlación de la propuesta.</p>
+              <pre><code>project = PED AND labels = "ctx-decision-&lt;ID_DE_PROPUESTA&gt;"</code></pre>
+              <p>En la búsqueda avanzada de Jira, reemplazá <code>&lt;ID_DE_PROPUESTA&gt;</code> por el ID que figura al final del enlace de la propuesta.</p>
+            </aside>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/009-decisions/tests.md">Pruebas de aprobación y conciliación</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026">Evidencia del recorrido independiente</a></p>
+          </section>
+
+          <section id="es-recuperacion">
+            <h2>Resolvé problemas comunes</h2>
+            <details>
+              <summary>El sitio no aparece o la app ya está instalada</summary>
+              <p>Comprobá que esté activa la cuenta administradora del sitio. Usá un sitio de prueba para una primera instalación o pedile al administrador que compruebe el entorno y la versión existentes.</p>
+            </details>
+            <details>
+              <summary>El plan de carga está deshabilitado, en preparación o en pausa</summary>
+              <p>Verificá el nombre exacto, la clave <code>PED</code>, el proyecto vacío y los campos del tipo Tarea. Pedile al operador Forge que confirme el autoservicio en el entorno. Si Forge está preparando tablas o Jira limita solicitudes, esperá el plazo indicado y actualizá el estado. Reanudá con la cuenta operadora original cuando la app lo permita.</p>
+            </details>
+            <details>
+              <summary>La persona revisora no puede activar su rol o abrir la propuesta</summary>
+              <p>Confirmá que B usa su propia cuenta, ve los 120 ítems y fue asignada por A. B debe actualizar el estado de revisión y activar el rol. Si un código vence antes de asignarlo, generá uno nuevo.</p>
+            </details>
+            <details>
+              <summary>Las corridas son incompatibles o vencieron las muestras</summary>
+              <p>Volvé a ejecutar S0, S1 y S2 con el mismo corte, modelo, semilla y cantidad de muestras. Las muestras individuales se conservan siete días.</p>
+            </details>
+            <details>
+              <summary>Jira deniega la creación o venció la aprobación</summary>
+              <p>Comprobá que A conserva el permiso Jira <strong>Crear ítems</strong> y actualizá la propuesta. Si la aprobación venció, prepará una nueva propuesta con un resultado elegible y solicitá otra revisión.</p>
+            </details>
+            <details>
+              <summary>El estado de creación es incierto</summary>
+              <p>Usá <strong>Buscar incidencia en Jira</strong> desde la propuesta existente. Esperá la conciliación antes de otro intento de creación y consultá la etiqueta exacta para verificar cuántos ítems registró Jira.</p>
+            </details>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <p>Para pedir soporte, indicá el entorno, la versión, el paso y la referencia de soporte que aparezca en Jira. Compartí los códigos de revisión solo con quien administra la demo y reservá los datos privados para el canal autorizado.</p>
+        <a href="https://github.com/cristiancazon/codegeist-control-tower-x/issues">Informar un problema</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md">Evidencia de publicación</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/README.md">README del repositorio</a>
+      </footer>
+    </article>
+  </main>
+  <script>
+    const guides = document.querySelectorAll('.guide');
+    const languages = document.querySelectorAll('[data-language]');
+    const skipLink = document.getElementById('skip-link');
+    const languageNav = document.querySelector('.languages');
+
+    function showGuide() {
+      const anchor = window.location.hash.slice(1);
+      const language = anchor === 'es' || anchor.startsWith('es-') ? 'es' : 'en';
+      const changedLanguage = document.documentElement.lang !== language;
+
+      document.documentElement.lang = language;
+      document.title = language === 'es' ? 'Control Tower X · Guía de uso' : 'Control Tower X · User guide';
+      skipLink.href = language === 'es' ? '#es-instalacion' : '#en-install';
+      skipLink.textContent = language === 'es' ? 'Saltar a la guía' : 'Skip to the guide';
+      languageNav.setAttribute('aria-label', language === 'es' ? 'Idioma de la guía' : 'Guide language');
+      guides.forEach((guide) => { guide.hidden = guide.lang !== language; });
+
+      languages.forEach((link) => {
+        if (link.dataset.language === language) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+
+      if (changedLanguage && anchor) {
+        document.getElementById(anchor)?.scrollIntoView();
+      }
+    }
+
+    window.addEventListener('hashchange', showGuide);
+    showGuide();
+  </script>
+</body>
+</html>

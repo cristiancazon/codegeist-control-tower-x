@@ -2,6 +2,8 @@
 
 Esta guía recorre la demostración de **Patagonia Energy Development** en Jira Cloud. Seguí el atraso del envío A-17, compará tres escenarios con Futuros, consultá la evidencia en Agent X y registrá un correctivo con aprobación de otra cuenta. Usá un sitio de prueba y datos sintéticos.
 
+Abrí la versión HTML ilustrada en un navegador desde tu copia local. [Español](tutorial.html#es) · [English](tutorial.html#en)
+
 ## Versiones disponibles
 
 Estado registrado al **8 de diciembre de 2026**. [Evidencia de entrega](../specs/010-release/tests.md)
@@ -23,7 +25,7 @@ Estado registrado al **8 de diciembre de 2026**. [Evidencia de entrega](../specs
 
 ## 2. Prepará el espacio y cargá Patagonia
 
-1. En Jira, creá un espacio de software **Kanban gestionado por el equipo**. Escribí **Patagonia Energy Development Demo** como nombre y reemplazá la clave sugerida por **`PED`**. Usá un espacio vacío y dedicado a esta prueba. **Acceso limitado** permite que la cuenta revisora vea los ítems como Viewer. [Crear un espacio de Jira](https://support.atlassian.com/jira-software-cloud/docs/create-edit-and-delete-team-managed-projects/) · [Acceso y roles de Jira](https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/)
+1. En Jira, creá un espacio de software **Kanban gestionado por el equipo**. Escribí **Patagonia Energy Development Demo** como nombre y reemplazá la clave sugerida por **`PED`**. Usá un espacio privado, vacío y dedicado a esta prueba. Agregá la cuenta revisora como **Lector** para que pueda ver los ítems. [Crear un espacio de Jira](https://support.atlassian.com/jira-software-cloud/docs/create-edit-and-delete-team-managed-projects/) · [Acceso y roles de Jira](https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/)
 2. Verificá que la app pueda identificar el tipo de trabajo **Tarea** (**Task**) y que ese tipo permita editar resumen, descripción y etiquetas al crear. Dejá la fecha de vencimiento como opcional. Cualquier otro campo obligatorio debe tener valor predeterminado.
 3. Con la cuenta que operará la demo, abrí **Control Tower X** desde la navegación de `PED`. Esta cuenta necesita permisos Jira para ver el espacio, administrarlo y crear ítems. Si Jira o Forge pide consentimiento para acceder con tu cuenta, revisalo y autorizalo para continuar.
 4. Abrí **Estado de la instalación → Datos de demostración → Ver plan de carga**. Confirmá que `PED` está dedicado a la demo y autorizá la creación de **120 ítems sintéticos**. Elegí **Cargar datos**. La carga establece el rol `ADMIN` de Control Tower X para la cuenta que la inició. [Perfil de evaluación](../specs/010-release/plan.md#perfil-de-evaluación)

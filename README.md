@@ -27,6 +27,8 @@
 
 Under these assumptions, the alternate supply scenario brings P80 schedule back to 30 days. Its P80 cost remains USD 112,500 above the baseline. These are modeled results from 4,000 samples per scenario with the same snapshot and seed. P80 reports the 80th percentile for each metric. [Published runs and result hashes](specs/005-futuros-engine/tests.md#resultados-en-jira-development-del-26-de-noviembre-de-2026)
 
+Follow the illustrated walkthrough from Jira installation to an approved corrective work item. Open the HTML file in a browser from your local checkout. [English HTML user guide](docs/tutorial.html#en)
+
 ### Technology
 
 | Layer | Implementation |
@@ -82,7 +84,7 @@ The [master plan](CONTROL_TOWER_X_MASTER_PLAN.md), [SDD increment index](#índic
 
 Bajo estos supuestos, el suministro alternativo recupera un plazo P80 de 30 días. Su costo P80 supera al plan base en USD 112.500. Los resultados provienen de 4.000 muestras por escenario con el mismo snapshot y la misma semilla. P80 indica el percentil 80 de cada métrica. [Corridas publicadas y hashes de resultados](specs/005-futuros-engine/tests.md#resultados-en-jira-development-del-26-de-noviembre-de-2026)
 
-Seguí el recorrido de Patagonia desde la instalación hasta el correctivo en Jira. [Tutorial de instalación y uso con capturas](docs/tutorial.md)
+Seguí el recorrido de Patagonia desde la instalación hasta el correctivo en Jira. Abrí el archivo HTML en un navegador desde tu copia local. [Guía HTML en español](docs/tutorial.html#es) · [Tutorial en Markdown](docs/tutorial.md)
 
 ### Tecnologías
 
