@@ -4,23 +4,22 @@ Esta guía recorre la demostración de **Patagonia Energy Development** en Jira 
 
 ## Versiones disponibles
 
-Estado registrado al **30 de noviembre de 2026**. [Evidencia de entrega](../specs/010-release/tests.md)
+Estado registrado al **8 de diciembre de 2026**. [Evidencia de entrega](../specs/010-release/tests.md)
 
 | Entorno | Qué se verificó |
 | --- | --- |
-| **QA Jira · Forge staging 2.7.0** | Instalación por CLI en un sitio limpio, carga de 120 ítems, corrida S2 con 4.000 muestras, aprobación por otra cuenta y denegación de creación tras retirar `Create Issues`. La sesión de QA tenía Rovo Chat deshabilitado. |
-| **QA Jira · Forge staging 3.0.0** | La instalación se actualizó y Forge SQL confirmó la migración. La app abrió en Jira y el proyecto conservó sus 120 ítems. El envío de identificadores está desactivado en staging. El recorrido de autoservicio en un sitio nuevo con Rovo sigue pendiente de verificación. |
-| **Forge producción 2.0.0** | El enlace abre la ficha de instalación para Jira. El registro muestra cero instalaciones de producción. La carga y el emparejamiento por autoservicio de esta guía corresponden al candidato de staging. La instalación independiente y el recorrido de producción siguen pendientes de verificación. |
+| **Forge staging 3.7.0** | Un sitio Jira independiente confirmó la carga de 120 ítems, los tres escenarios con 4.000 muestras, la cita de Agent X, la aprobación por otra cuenta y un único correctivo. |
+| **Forge producción 3.0.0** | El código del ensayo quedó publicado. El enlace de Jira abrió la ficha, los tres permisos y el selector del sitio desde la cuenta administradora independiente. Usá un sitio de prueba dedicado a una primera instalación para completar el proceso por enlace. |
 
 ## 1. Instalá la app en Jira
 
 1. Con una cuenta **administradora del sitio Jira**, abrí el enlace de distribución de **Control Tower X** que te entregó el responsable de la demo.
-2. En la ficha de Atlassian, revisá el nombre de la app, los permisos de la versión que estás instalando y el aviso de privacidad. Elegí **Get app** y seleccioná el sitio Jira Cloud de prueba. Confirmá la instalación para **Jira** y abrí el espacio de prueba.
+2. En la ficha de Atlassian, revisá el nombre de la app, los permisos de la versión que estás instalando y el aviso de privacidad. Elegí **Get app** y seleccioná un sitio Jira Cloud de prueba dedicado a una primera instalación de Control Tower X. Confirmá la instalación para **Jira** y abrí el espacio de prueba.
 3. Si ya hay una instalación de una versión mayor anterior, su administrador debe revisar y autorizar la actualización para que reciba los permisos nuevos. En el candidato **3.0.0**, `report:personal-data` se suma a `read:jira-work` y `write:jira-work`. La app usa el permiso nuevo para reportar a Atlassian los identificadores de cuenta almacenados y sus fechas de obtención, y procesar las respuestas de privacidad. [Distribución de Forge](https://developer.atlassian.com/platform/forge/distribute-your-apps/#start-sharing-your-app) · [Actualizaciones de Forge](https://developer.atlassian.com/platform/forge/versions/) · [Aviso de privacidad](../PRIVACY.md)
 
 ![Ficha de Atlassian con el botón Get app, el aviso de privacidad y los permisos de Jira](tutorial-capturas/instalacion.jpg)
 
-*Ficha del enlace de distribución de producción 2.0.0.*
+*Captura histórica de la ficha de producción 2.0.0.*
 
 ## 2. Prepará el espacio y cargá Patagonia
 
