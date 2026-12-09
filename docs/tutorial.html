@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An illustrated English and Spanish walkthrough of Control Tower X in Jira Cloud.">
-  <title>Control Tower X · User guide</title>
+  <meta name="description" content="See how Control Tower X helps project teams understand delays, compare responses and agree on a Jira action. Includes a bilingual walkthrough.">
+  <title>Control Tower X · Product overview and guide</title>
   <style>
     :root {
       color-scheme: light;
@@ -31,7 +31,7 @@
     strong { color: var(--ink); }
     h1, h2, h3 { margin: 0; color: var(--ink); line-height: 1.1; }
     h1, h2 { letter-spacing: -.045em; }
-    h1 { font-size: clamp(2.55rem, 6vw, 5.1rem); }
+    h1 { font-size: clamp(2.55rem, 5.65vw, 4.8rem); }
     h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
     h3 { font-size: 1.1rem; }
     [id] { scroll-margin-block-start: 5.3rem; }
@@ -112,9 +112,9 @@
     .hero {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
-      gap: clamp(1.5rem, 5vw, 4rem);
+      gap: clamp(1.5rem, 4vw, 3.2rem);
       align-items: center;
-      padding-block: clamp(2.2rem, 6vw, 5.2rem) clamp(2.3rem, 5vw, 4.2rem);
+      padding-block: clamp(2.2rem, 5vw, 4.7rem) clamp(2.3rem, 4.5vw, 3.7rem);
       border-bottom: 1px solid var(--line);
     }
     .eyebrow {
@@ -138,7 +138,6 @@
     }
     .primary:hover { color: #fff; background: var(--accent); }
     figure { margin: 1.3rem 0 0; }
-    .hero figure { margin: 0; }
     .screenshot a { display: block; }
     .screenshot img {
       display: block;
@@ -150,6 +149,65 @@
     }
     .screenshot figcaption { margin-top: .5rem; color: var(--muted); font-size: .87rem; }
     .installer { max-width: 39rem; }
+    .hero .product-visual {
+      margin: 0;
+      padding: clamp(1rem, 2.2vw, 1.65rem);
+      border-radius: .7rem;
+      background: #163a32;
+      box-shadow: 0 .7rem 1.9rem #17362e20;
+    }
+    .product-visual figcaption {
+      margin: 0 0 .9rem;
+      color: #e2eee7;
+      font-size: .94rem;
+    }
+    .product-visual figcaption strong {
+      display: block;
+      margin-bottom: .3rem;
+      color: #fff;
+      font-size: clamp(1.12rem, 2vw, 1.6rem);
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+    .product-visual img { border-color: #a7b9ae; }
+    .product, .case { padding-block: clamp(1.8rem, 4.5vw, 3.45rem); }
+    .product > p, .case > div > p { color: var(--muted); max-width: 48rem; }
+    .product .workflow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .75rem;
+      list-style: none;
+      padding: 0;
+      margin: 1.35rem 0 0;
+    }
+    .workflow li {
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-top: 3px solid #668d7b;
+      border-radius: .46rem;
+      background: var(--surface);
+    }
+    .workflow h3 { line-height: 1.25; }
+    .workflow p { color: var(--muted); margin: .55rem 0 0; }
+    .case {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      gap: 1.15rem clamp(1rem, 5vw, 4rem);
+      align-items: start;
+      border-bottom: 1px solid var(--line);
+    }
+    .definitions {
+      margin: 0;
+      padding: .8rem 1.15rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      background: var(--soft);
+    }
+    .definitions > div { padding-block: .55rem; }
+    .definitions > div + div { border-top: 1px solid var(--line); }
+    .definitions dt { font-weight: 750; color: var(--ink); }
+    .definitions dd { margin: .2rem 0 0; }
 
     .layout {
       display: grid;
@@ -206,7 +264,8 @@
     footer { border-top: 1px solid var(--line); padding-block: 1.4rem 2.3rem; }
 
     @media (max-width: 48rem) {
-      .hero, .layout { grid-template-columns: minmax(0, 1fr); }
+      .hero, .case, .layout { grid-template-columns: minmax(0, 1fr); }
+      .product .workflow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .index { position: static; padding-left: 0; border-left: 0; }
       .index ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15rem .75rem; }
       .index a { padding-block: .36rem; }
@@ -215,14 +274,16 @@
       .bar-inner { padding-inline: .85rem; }
       .languages { gap: .12rem; }
       .languages a { padding-inline: .35rem; }
+      .product .workflow { grid-template-columns: minmax(0, 1fr); }
       th, td { padding-inline: .52rem; }
     }
     @media print {
       body, .bar { background: #fff; }
       .bar, .index, .hero-actions, .skip { display: none; }
       .guide { padding: 0; }
-      .hero, .layout { display: block; }
-      .hero figure { margin-top: 1rem; }
+      .hero, .case, .layout { display: block; }
+      .hero .product-visual { margin-top: 1rem; background: #fff; box-shadow: none; border: 1px solid var(--line); }
+      .product-visual figcaption, .product-visual figcaption strong { color: var(--ink); }
       h2, h3 { break-after: avoid; }
       figure, table { break-inside: avoid; }
       a { color: inherit; }
@@ -230,7 +291,7 @@
   </style>
 </head>
 <body>
-  <a class="skip" id="skip-link" href="#en-install">Skip to the guide</a>
+  <a class="skip" id="skip-link" href="#en-title">Skip to content</a>
   <header class="bar">
     <div class="bar-inner">
       <div class="brand"><span class="brand-mark" aria-hidden="true">X</span>Control Tower X</div>
@@ -244,23 +305,64 @@
     <article class="guide" id="en" lang="en" aria-labelledby="en-title">
       <header class="hero">
         <div>
-          <p class="eyebrow">User guide · Jira Cloud</p>
-          <h1 id="en-title">Use Control Tower X in Jira</h1>
-          <p class="intro">Install the app, trace the A-17 supply delay in the synthetic Patagonia project, compare three scenarios and create a corrective work item after a separate reviewer approves it.</p>
-          <nav class="hero-actions" aria-label="Start the walkthrough">
-            <a class="primary" href="#en-install">Start with installation</a>
-            <a href="#en-futuros">See example results</a>
+          <p class="eyebrow">Project controls · Jira Cloud</p>
+          <h1 id="en-title" tabindex="-1">Understand a delay’s impact in Jira</h1>
+          <p class="intro"><strong>Control Tower X</strong> is a Jira Cloud app for teams delivering large energy and infrastructure projects. It shows which work a disruption puts at risk, helps compare responses by time and cost, and records the agreed action as a Jira task.</p>
+          <nav class="hero-actions" aria-label="Explore Control Tower X">
+            <a class="primary" href="#en-product">See how it works</a>
+            <a href="#en-install">Go to the step-by-step guide</a>
           </nav>
         </div>
-        <figure class="screenshot">
-          <a href="tutorial-capturas/vista-general.jpg"><img src="tutorial-capturas/vista-general.jpg" width="1147" height="420" alt="The A-17 impact chain links work packages WP-048, WP-064 and WP-083 to lifting equipment EQ-017 and a 15-day delay."></a>
-          <figcaption>The A-17 impact chain in <span lang="es">Vista general</span>. Open the image to view it at full size.</figcaption>
+        <figure class="screenshot product-visual">
+          <figcaption><strong>One late delivery can hold up several teams</strong>The screenshot shows how shipment A-17, which carries a kit for installation, affects lifting equipment, installation work and commissioning. Select it to see the full view.</figcaption>
+          <a href="tutorial-capturas/vista-general.jpg"><img src="tutorial-capturas/vista-general.jpg" width="1147" height="420" alt="Control Tower X in Jira traces a 15-day shipment delay through receipt, installation and commissioning."></a>
         </figure>
       </header>
 
+      <section class="product" id="en-product" aria-labelledby="en-product-title">
+        <h2 id="en-product-title">From a delay to an agreed response</h2>
+        <p>A supplier can report a late part while planning, logistics and contracts each track a different consequence. Control Tower X connects the alert to the work it affects, compares the options and keeps the evidence with the decision in Jira.</p>
+        <ol class="workflow" aria-label="How Control Tower X works">
+          <li>
+            <h3>Find the affected work</h3>
+            <p>In <strong lang="es">Vista general</strong>, follow a supply alert to the equipment, milestones and linked Jira tasks. Open a source to see where the information came from and when it was recorded.</p>
+          </li>
+          <li>
+            <h3>Compare ways to respond</h3>
+            <p><strong>Futuros</strong> simulates finish dates and costs for options such as waiting for the original shipment or arranging alternate supply. Each option starts from the same project data.</p>
+          </li>
+          <li>
+            <h3>Ask what changed</h3>
+            <p><strong>Agent X</strong> is an assistant available through Atlassian Rovo. When enabled, it answers questions about the evidence your account can see and links to the Jira task or published simulation it used.</p>
+          </li>
+          <li>
+            <h3>Record the decision</h3>
+            <p>In <strong lang="es">Decisiones</strong>, a planner proposes an action and another person reviews it. Once approved, the planner confirms creation of a Jira task linked to the evidence.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="case" id="en-patagonia" aria-labelledby="en-case-title">
+        <div>
+          <h2 id="en-case-title">Learn with the Patagonia demo</h2>
+          <p><strong>Patagonia Energy Development</strong> is a fictional energy project with 120 example Jira tasks. Its planning team must decide whether to wait for a delayed kit or arrange alternate supply, taking the impact on schedule and cost into account.</p>
+          <a href="#en-futuros">See how the options compare</a>
+        </div>
+        <dl class="definitions">
+          <div>
+            <dt>A-17 · The shipment in the example</dt>
+            <dd>A-17 is the code for a shipment carrying a kit needed for installation. Its expected arrival moves 15 days later, from November 28 to December 13. The delay can leave lifting equipment idle and push back commissioning.</dd>
+          </div>
+          <div>
+            <dt>P80 · A way to read simulated results</dt>
+            <dd>Imagine sorting 100 simulated finish dates from earliest to latest. If the 80th finish is on day 30, the schedule P80 is 30 days from the data cutoff. For cost P80, sort the simulated costs from lowest to highest.</dd>
+          </div>
+        </dl>
+      </section>
+
       <div class="layout">
         <nav class="index" aria-labelledby="en-index-title">
-          <h2 id="en-index-title">On this page</h2>
+          <h2 id="en-index-title">Step-by-step guide</h2>
           <ol>
             <li><a href="#en-install">Install in Jira</a></li>
             <li><a href="#en-setup">Prepare and load Patagonia</a></li>
@@ -278,7 +380,7 @@
             <p>Use a Jira Cloud test site and two Jira accounts. For Agent X, the site and the active account need access to Rovo Chat. The app labels shown in Spanish below are the labels used in the walkthrough.</p>
             <ol>
               <li><strong>Open the distribution link.</strong> Sign in as a Jira site administrator and open the Control Tower X link supplied by the demo operator.</li>
-              <li><strong>Review the listing.</strong> Check the app name, the privacy notice and the permissions. Production 3.0.0 requests <code>read:jira-work</code>, <code>write:jira-work</code> and <code>report:personal-data</code> for Atlassian's privacy reporting API.</li>
+              <li><strong>Review the listing.</strong> Check the app name, the privacy notice and the permissions. Version 3.0.0 asks to view Jira tasks (<code>read:jira-work</code>), create and manage them (<code>write:jira-work</code>) and report personal data to Atlassian (<code>report:personal-data</code>).</li>
               <li><strong>Select the test site.</strong> Choose <strong>Get app</strong>, select a Jira Cloud test site for a first installation of Control Tower X and choose <strong>Install</strong>. If the app is already present, check the installed environment or version with the site administrator.</li>
               <li><strong>Check the environment.</strong> In your test project, look for <strong>Control Tower X</strong> in project navigation. The staging tab is labeled <strong lang="es">Control Tower X Entorno de ensayo</strong>.</li>
             </ol>
@@ -288,7 +390,7 @@
             </figure>
             <aside class="note">
               <h3>What was verified</h3>
-              <p>The full walkthrough ran on staging 3.7.0 in an independent Jira demo site. Production 3.0.0 is deployed, and its distribution link was checked through site selection and validation. Jira detected the staging installation already on that site.</p>
+              <p>The full walkthrough ran on staging 3.7.0, the test release, in an independent Jira demo site. The published release is production 3.0.0. Its installation link was checked through site selection and validation. Jira detected the test release already on that site.</p>
             </aside>
             <p class="references"><a href="https://developer.atlassian.com/platform/forge/distribute-your-apps/">Atlassian installation guide</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/PRIVACY.md">Privacy notice</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#producción-300-y-enlace-de-jira">Release evidence</a></p>
           </section>
@@ -308,6 +410,7 @@
 
           <section id="en-trace">
             <h2>Trace the A-17 delay</h2>
+            <p>In the Patagonia example, A-17 is the delayed shipment. Start from that shipment and trace the order in which receipt, installation and commissioning depend on each other.</p>
             <ol>
               <li>Open <strong lang="es">Vista general</strong>, find <strong lang="es">Demora del suministro A-17</strong> and select <strong lang="es">Ver cadena de impacto</strong>.</li>
               <li>Compare the baseline and revised delivery dates and check the data cutoff. The synthetic example moves the expected delivery from <strong>November 28 to December 13</strong>, a shift of <strong>15 days</strong>. The actual arrival has no recorded date.</li>
@@ -322,14 +425,15 @@
 
           <section id="en-futuros">
             <h2>Run and compare scenarios in Futuros</h2>
+            <p>A <strong>scenario</strong> is one version of the plan. A <strong>run</strong> simulates that scenario many times, varying things like delivery or task durations. The <strong>snapshot</strong> is a fixed copy of the project data at the cutoff date. The <strong>shared seed</strong> is a starting code that lets each scenario use comparable samples and lets you repeat the calculation.</p>
             <ol>
               <li>As A, open <strong>Futuros</strong>, confirm the assignment and choose <strong lang="es">Asignar mi rol PLANNER en PED</strong>.</li>
               <li>Set <strong lang="es">Muestras</strong> to <strong>4,000</strong>. For this example use the shared seed <code>00000000000000000000000020261125</code>. The seed must contain 32 lowercase hexadecimal characters.</li>
               <li>Choose <strong lang="es">Ejecutar S0, S1 y S2</strong>. Wait for <strong lang="es">Resultado publicado</strong> on all three runs. Check progress with <strong lang="es">Actualizar corridas activas</strong>.</li>
               <li>Under <strong lang="es">Comparar corridas</strong>, choose S0 as the baseline and S1 and S2 as the alternatives. Click <strong lang="es">Comparar resultados</strong>. Check that the runs share the snapshot, model, seed and sample count.</li>
-              <li>Open S2. Review <strong lang="es">Origen y reproducibilidad</strong> for the snapshot, seed, model and result hash. Save the run identifier when citing the result.</li>
+              <li>Open S2. Review <strong lang="es">Origen y reproducibilidad</strong> for the snapshot, seed and model. The result hash is a code used to verify which result was published. Save the run identifier when citing the result.</li>
             </ol>
-            <p>The example uses a <strong>30-day</strong> schedule target and a <strong>USD 46,195,000</strong> cost target. P80 is the 80th percentile of each metric. Joint success counts samples that meet both targets.</p>
+            <p><strong>How to read the table.</strong> Imagine sorting 100 simulated results by time or cost. P80 is the value near the 80th result in that ordered list. Schedule P80 counts days from the data cutoff, and cost P80 uses total project cost. <strong>Both targets</strong> is the share of samples that meet the <strong>30-day</strong> schedule and <strong>USD 46,195,000</strong> cost limits at the same time.</p>
             <div class="table-scroll" role="region" aria-label="Patagonia scenario results" tabindex="0">
               <table class="results">
                 <thead><tr><th scope="col">Scenario</th><th scope="col">Schedule P80</th><th scope="col">Cost P80</th><th scope="col">Both targets</th></tr></thead>
@@ -340,7 +444,7 @@
                 </tbody>
               </table>
             </div>
-            <p>In the model, S2 improves schedule P80 by 10 days versus S1. Its cost P80 is USD 112,500 above S0. Check these trade-offs against the cutoff and assumptions before proposing a change.</p>
+            <p>In the model, alternate supply (S2) brings the schedule P80 from 40 to 30 days compared with waiting out the delay (S1). Its cost P80 is USD 112,500 above the baseline (S0). These estimates depend on the demo data and assumptions.</p>
             <figure class="screenshot">
               <a href="tutorial-capturas/futuros.jpg"><img src="tutorial-capturas/futuros.jpg" width="1100" height="545" loading="lazy" alt="Published S2 run showing 4,000 samples, 30 days for schedule P80, USD 46,177,500 for cost P80 and 93.48 percent joint success."></a>
               <figcaption>A published S2 run using the November 24, 2026 cutoff. This screenshot comes from the development demo.</figcaption>
@@ -374,7 +478,7 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
             <h3>Submit, review and confirm</h3>
             <ol>
               <li><strong>A</strong> opens the published S2 result and selects <strong lang="es">Preparar propuesta</strong>. Check the summary, description, evidence, the <code>PED</code> project and the Task destination. Click <strong lang="es">Enviar para aprobación</strong> and share the proposal link with B.</li>
-              <li><strong>B</strong> opens the proposal with their own account. Check the revision, content hash, source item and S2 run. Enter a reason and choose <strong lang="es">Aprobar propuesta</strong> or <strong lang="es">Rechazar propuesta</strong>.</li>
+              <li><strong>B</strong> opens the proposal with their own account. Check the revision, the content hash (the code that verifies the version being reviewed), the source task and the S2 run. Enter a reason and choose <strong lang="es">Aprobar propuesta</strong> or <strong lang="es">Rechazar propuesta</strong>.</li>
               <li><strong>A</strong> refreshes the approved proposal with <strong lang="es">Actualizar propuesta</strong>, selects <strong lang="es">Preparar creación en Jira</strong> and then chooses <strong lang="es">Confirmar creación de incidencia</strong> once.</li>
               <li>Open the linked work item when the app shows <strong lang="es">Incidencia confirmada en Jira</strong>. Check its project, description and S2 reference. Keep the proposal and work item links together for audit.</li>
             </ol>
@@ -426,23 +530,64 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
     <article class="guide" id="es" lang="es" aria-labelledby="es-title">
       <header class="hero">
         <div>
-          <p class="eyebrow">Guía de uso · Jira Cloud</p>
-          <h1 id="es-title">Usá Control Tower X en Jira</h1>
-          <p class="intro">Instalá la app, seguí la demora de A-17 en el proyecto sintético Patagonia, compará tres escenarios y creá una incidencia correctiva después de que otra persona apruebe la propuesta.</p>
-          <nav class="hero-actions" aria-label="Inicio del recorrido">
-            <a class="primary" href="#es-instalacion">Empezar por la instalación</a>
-            <a href="#es-futuros">Ver resultados de ejemplo</a>
+          <p class="eyebrow">Control de proyectos · Jira Cloud</p>
+          <h1 id="es-title" tabindex="-1">Evaluá el impacto de un atraso en Jira</h1>
+          <p class="intro"><strong>Control Tower X</strong> es una aplicación de Jira Cloud para equipos que ejecutan grandes proyectos de energía e infraestructura. Muestra qué tareas pone en riesgo un imprevisto, ayuda a comparar posibles respuestas por plazo y costo, y registra la acción acordada como una tarea de Jira.</p>
+          <nav class="hero-actions" aria-label="Explorar Control Tower X">
+            <a class="primary" href="#es-producto">Ver cómo funciona</a>
+            <a href="#es-instalacion">Ir a la guía paso a paso</a>
           </nav>
         </div>
-        <figure class="screenshot">
-          <a href="tutorial-capturas/vista-general.jpg"><img src="tutorial-capturas/vista-general.jpg" width="1147" height="420" alt="La cadena de impacto de A-17 vincula WP-048, WP-064 y WP-083 con el equipo de izaje EQ-017 y un atraso de 15 días."></a>
-          <figcaption>Cadena de impacto de A-17 en Vista general. Abrí la imagen para verla a tamaño completo.</figcaption>
+        <figure class="screenshot product-visual">
+          <figcaption><strong>Una entrega tardía puede frenar a varios equipos</strong>La captura muestra cómo A-17, un envío con un kit para el montaje, afecta al equipo de izaje, al montaje y a la puesta en servicio. Abrila para ver el detalle.</figcaption>
+          <a href="tutorial-capturas/vista-general.jpg"><img src="tutorial-capturas/vista-general.jpg" width="1147" height="420" alt="Control Tower X en Jira muestra cómo un atraso de 15 días afecta la recepción, el montaje y la puesta en servicio."></a>
         </figure>
       </header>
 
+      <section class="product" id="es-producto" aria-labelledby="es-producto-titulo">
+        <h2 id="es-producto-titulo">De la demora a una respuesta acordada</h2>
+        <p>Cuando un proveedor avisa que un repuesto llegará tarde, logística conoce la nueva fecha, planificación tiene el cronograma y contratos necesita estimar el costo. Control Tower X conecta la alerta con las tareas afectadas, permite comparar opciones y deja la evidencia junto a la decisión en Jira.</p>
+        <ol class="workflow" aria-label="Cómo funciona Control Tower X">
+          <li>
+            <h3>Encontrá las tareas afectadas</h3>
+            <p>En <strong>Vista general</strong>, seguí una alerta de suministro hasta los equipos, hitos y tareas de Jira vinculados. Abrí una referencia para comprobar de dónde salió la información y cuándo se registró.</p>
+          </li>
+          <li>
+            <h3>Compará formas de responder</h3>
+            <p><strong>Futuros</strong> simula fechas de finalización y costos de opciones como esperar el envío original o buscar un suministro alternativo. Cada opción parte de los mismos datos del proyecto.</p>
+          </li>
+          <li>
+            <h3>Preguntá qué cambió</h3>
+            <p><strong>Agent X</strong> es un asistente disponible a través de Atlassian Rovo. Cuando está habilitado, responde sobre la evidencia visible para tu cuenta y enlaza la tarea Jira o la simulación publicada que usó.</p>
+          </li>
+          <li>
+            <h3>Registrá la decisión</h3>
+            <p>En <strong>Decisiones</strong>, una persona de planificación propone una acción y otra la revisa. Una vez aprobada, quien la propuso confirma la creación de una tarea Jira vinculada a la evidencia.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="case" id="es-patagonia" aria-labelledby="es-caso-titulo">
+        <div>
+          <h2 id="es-caso-titulo">Aprendé con el caso Patagonia</h2>
+          <p><strong>Patagonia Energy Development</strong> es un proyecto energético ficticio con 120 tareas de ejemplo en Jira. El equipo debe decidir si espera un kit que viene demorado o busca un suministro alternativo, y evaluar cómo afecta cada opción al plazo y al costo.</p>
+          <a href="#es-futuros">Ver cómo se comparan las opciones</a>
+        </div>
+        <dl class="definitions">
+          <div>
+            <dt>A-17 · El envío del ejemplo</dt>
+            <dd>A-17 es el código del envío que lleva un kit necesario para el montaje. Su llegada prevista pasa del 28 de noviembre al 13 de diciembre, 15 días más tarde. Eso puede dejar un equipo de izaje a la espera y demorar la puesta en servicio.</dd>
+          </div>
+          <div>
+            <dt>P80 · Cómo leer un resultado simulado</dt>
+            <dd>Imaginá que ordenás 100 fechas de finalización simuladas de la más temprana a la más tardía. Si la número 80 cae en el día 30, el P80 de plazo es de 30 días desde el corte de los datos. Para el P80 de costo, ordená los costos simulados de menor a mayor.</dd>
+          </div>
+        </dl>
+      </section>
+
       <div class="layout">
         <nav class="index" aria-labelledby="es-index-title">
-          <h2 id="es-index-title">En esta página</h2>
+          <h2 id="es-index-title">Guía paso a paso</h2>
           <ol>
             <li><a href="#es-instalacion">Instalar en Jira</a></li>
             <li><a href="#es-preparacion">Preparar y cargar Patagonia</a></li>
@@ -460,7 +605,7 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
             <p>Usá un sitio Jira Cloud de prueba y dos cuentas Jira. Para Agent X, el sitio y la cuenta activa necesitan acceso a Rovo Chat.</p>
             <ol>
               <li><strong>Abrí el enlace de distribución.</strong> Iniciá sesión como administrador del sitio Jira y abrí el enlace de Control Tower X que te entregó el responsable de la demo.</li>
-              <li><strong>Revisá la ficha.</strong> Comprobá el nombre, el aviso de privacidad y los permisos. Producción 3.0.0 solicita <code>read:jira-work</code>, <code>write:jira-work</code> y <code>report:personal-data</code> para la API de reporte de privacidad de Atlassian.</li>
+              <li><strong>Revisá la ficha.</strong> Comprobá el nombre, el aviso de privacidad y los permisos. La versión 3.0.0 pide acceso para consultar tareas de Jira (<code>read:jira-work</code>), crearlas y gestionarlas (<code>write:jira-work</code>), y reportar datos personales a Atlassian (<code>report:personal-data</code>).</li>
               <li><strong>Seleccioná el sitio de prueba.</strong> Elegí <strong lang="en">Get app</strong>, seleccioná un sitio Jira Cloud de prueba para una primera instalación de Control Tower X y elegí <strong lang="en">Install</strong>. Si la app ya está presente, consultá al administrador por el entorno o la versión instalada.</li>
               <li><strong>Comprobá el entorno.</strong> Buscá <strong>Control Tower X</strong> en la navegación del proyecto. En staging, la pestaña se llama <strong>Control Tower X Entorno de ensayo</strong>.</li>
             </ol>
@@ -470,7 +615,7 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
             </figure>
             <aside class="note">
               <h3>Qué se verificó</h3>
-              <p>El recorrido completo se hizo en staging 3.7.0 en un sitio Jira independiente. Producción 3.0.0 está desplegada y su enlace se comprobó hasta la selección y validación del sitio. Jira detectó la instalación de staging que ya estaba presente.</p>
+              <p>El recorrido completo se hizo en staging 3.7.0, la versión de pruebas, en un sitio Jira independiente. La versión publicada es producción 3.0.0. Su enlace de instalación se comprobó hasta la selección y validación del sitio. Jira detectó que el sitio ya tenía la versión de pruebas.</p>
             </aside>
             <p class="references"><a href="https://developer.atlassian.com/platform/forge/distribute-your-apps/">Instalación según Atlassian</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/PRIVACY.md">Aviso de privacidad</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#producción-300-y-enlace-de-jira">Evidencia de publicación</a></p>
           </section>
@@ -490,6 +635,7 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
 
           <section id="es-trazabilidad">
             <h2>Seguí la demora de A-17</h2>
+            <p>En Patagonia, A-17 es el envío demorado. Partí de esa entrega y seguí cómo la recepción, el montaje y el comisionado (las pruebas previas a la puesta en servicio) dependen entre sí.</p>
             <ol>
               <li>Abrí <strong>Vista general</strong>, buscá <strong>Demora del suministro A-17</strong> y elegí <strong>Ver cadena de impacto</strong>.</li>
               <li>Compará la fecha inicial y la prevista y revisá el corte de datos. En el ejemplo sintético, la entrega prevista pasa del <strong>28 de noviembre al 13 de diciembre</strong>, un corrimiento de <strong>15 días</strong>. El arribo real figura sin fecha.</li>
@@ -504,14 +650,15 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
 
           <section id="es-futuros">
             <h2>Ejecutá y compará escenarios en Futuros</h2>
+            <p>Un <strong>escenario</strong> es una versión del plan. Una <strong>corrida</strong> simula esa versión muchas veces y varía datos como los tiempos de entrega o la duración de las tareas. El <strong>snapshot</strong> es una copia fija de los datos del proyecto a la fecha de corte. La <strong>semilla compartida</strong> es un código que permite usar muestras comparables entre escenarios y repetir el cálculo.</p>
             <ol>
               <li>Como A, abrí <strong>Futuros</strong>, confirmá la asignación y elegí <strong>Asignar mi rol PLANNER en PED</strong>.</li>
               <li>Ingresá <strong>4.000</strong> en <strong>Muestras</strong>. Para este ejemplo, usá la <strong>Semilla compartida</strong> <code>00000000000000000000000020261125</code>. La semilla debe tener 32 caracteres hexadecimales en minúscula.</li>
               <li>Elegí <strong>Ejecutar S0, S1 y S2</strong>. Esperá <strong>Resultado publicado</strong> en las tres corridas. Podés consultar el avance con <strong>Actualizar corridas activas</strong>.</li>
               <li>En <strong>Comparar corridas</strong>, elegí S0 como base y S1 y S2 como alternativas. Pulsá <strong>Comparar resultados</strong>. Verificá que las corridas compartan snapshot, modelo, semilla y cantidad de muestras.</li>
-              <li>Abrí S2. En <strong>Origen y reproducibilidad</strong>, revisá el snapshot, la semilla, el modelo y la huella del resultado. Guardá el identificador de la corrida para citarla.</li>
+              <li>Abrí S2. En <strong>Origen y reproducibilidad</strong>, revisá el snapshot, la semilla y el modelo. La huella es un código que permite verificar qué resultado se publicó. Guardá el identificador de la corrida para citarla.</li>
             </ol>
-            <p>El ejemplo usa un objetivo de plazo de <strong>30 días</strong> y de costo de <strong>USD 46.195.000</strong>. P80 es el percentil 80 de cada métrica. El cumplimiento conjunto cuenta las muestras que cumplen ambos objetivos.</p>
+            <p><strong>Cómo leer la tabla.</strong> Si ordenás 100 resultados simulados por plazo o costo, el P80 es el valor que queda cerca de la posición 80. El P80 de plazo cuenta días desde el corte de los datos y el de costo usa el costo total del proyecto. <strong>Ambos objetivos</strong> mide qué proporción de las muestras cumple al mismo tiempo un plazo de hasta <strong>30 días</strong> y un costo de hasta <strong>USD 46.195.000</strong>.</p>
             <div class="table-scroll" role="region" aria-label="Resultados de los escenarios de Patagonia" tabindex="0">
               <table class="results">
                 <thead><tr><th scope="col">Escenario</th><th scope="col">Plazo P80</th><th scope="col">Costo P80</th><th scope="col">Ambos objetivos</th></tr></thead>
@@ -522,7 +669,7 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
                 </tbody>
               </table>
             </div>
-            <p>En el modelo, S2 mejora el plazo P80 en 10 días frente a S1. Su costo P80 supera a S0 en USD 112.500. Contrastá estos cambios con el corte y los supuestos antes de proponer una medida.</p>
+            <p>En el modelo, el suministro alternativo (S2) reduce el plazo P80 de 40 a 30 días frente a esperar el envío demorado (S1). Su costo P80 queda USD 112.500 por encima del plan base (S0). Estas estimaciones dependen de los datos y los supuestos de la demo.</p>
             <figure class="screenshot">
               <a href="tutorial-capturas/futuros.jpg"><img src="tutorial-capturas/futuros.jpg" width="1100" height="545" loading="lazy" alt="Corrida publicada de S2 con 4.000 muestras, plazo P80 de 30 días, costo P80 de USD 46.177.500 y cumplimiento conjunto de 93,48 por ciento."></a>
               <figcaption>Corrida publicada de S2 con corte al 24 de noviembre de 2026. La captura corresponde a la demo de desarrollo.</figcaption>
@@ -556,7 +703,7 @@ Citá la corrida publicada e indicá su corte, supuestos y límites.</code></pre
             <h3>Enviá, revisá y confirmá</h3>
             <ol>
               <li><strong>A</strong> abre el resultado publicado de S2 y selecciona <strong>Preparar propuesta</strong>. Revisa resumen, descripción, evidencia, proyecto <code>PED</code> y tipo Tarea. Elige <strong>Enviar para aprobación</strong> y comparte con B el enlace de la propuesta.</li>
-              <li><strong>B</strong> abre la propuesta con su cuenta. Revisa la revisión, la huella del contenido, el ítem de origen y la corrida S2. Escribe un motivo y selecciona <strong>Aprobar propuesta</strong> o <strong>Rechazar propuesta</strong>.</li>
+              <li><strong>B</strong> abre la propuesta con su cuenta. Comprueba el número de revisión, la huella (el código que identifica el contenido a revisar), la tarea de origen y la corrida S2. Escribe un motivo y selecciona <strong>Aprobar propuesta</strong> o <strong>Rechazar propuesta</strong>.</li>
               <li><strong>A</strong> refresca la propuesta aprobada con <strong>Actualizar propuesta</strong>, elige <strong>Preparar creación en Jira</strong> y pulsa una vez <strong>Confirmar creación de incidencia</strong>.</li>
               <li>Cuando la app muestra <strong>Incidencia confirmada en Jira</strong>, abrí el ítem y verificá su proyecto, descripción y referencia a S2. Guardá los enlaces de la propuesta y del correctivo para auditoría.</li>
             </ol>
@@ -617,9 +764,9 @@ Citá la corrida publicada e indicá su corte, supuestos y límites.</code></pre
       const changedLanguage = document.documentElement.lang !== language;
 
       document.documentElement.lang = language;
-      document.title = language === 'es' ? 'Control Tower X · Guía de uso' : 'Control Tower X · User guide';
-      skipLink.href = language === 'es' ? '#es-instalacion' : '#en-install';
-      skipLink.textContent = language === 'es' ? 'Saltar a la guía' : 'Skip to the guide';
+      document.title = language === 'es' ? 'Control Tower X · Producto y guía' : 'Control Tower X · Product overview and guide';
+      skipLink.href = '#' + language + '-title';
+      skipLink.textContent = language === 'es' ? 'Saltar al contenido' : 'Skip to content';
       languageNav.setAttribute('aria-label', language === 'es' ? 'Idioma de la guía' : 'Guide language');
       guides.forEach((guide) => { guide.hidden = guide.lang !== language; });
 
