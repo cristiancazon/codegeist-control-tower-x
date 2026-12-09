@@ -1,6 +1,8 @@
 # Control Tower X · Guía de usuario
 
-Esta guía recorre la demostración de **Patagonia Energy Development** en Jira Cloud. Seguí el atraso del envío A-17, compará tres escenarios con Futuros, consultá la evidencia en Agent X y registrá un correctivo con aprobación de otra cuenta. Usá un sitio de prueba y datos sintéticos.
+**Jira Cloud** es la aplicación web de Atlassian donde un equipo registra tareas y sigue su estado. Cada tarea es un ítem que pertenece a un proyecto, también llamado **espacio** en Jira. Por ejemplo, `PED-48` identifica la tarea de recepción del kit A-17 en el espacio `PED` de la demo. [Qué es un ítem de trabajo de Jira](https://support.atlassian.com/jira-software-cloud/docs/what-is-a-work-item/)
+
+**Control Tower X** se abre dentro de ese espacio y relaciona las tareas con envíos, equipos y contratistas. En **Patagonia Energy Development**, un proyecto ficticio, vas a seguir el atraso del envío A-17, comparar escenarios con Futuros, consultar la evidencia en Agent X y registrar un correctivo con aprobación de otra cuenta. Usá un sitio de prueba y los datos sintéticos de la app.
 
 Abrí la versión HTML ilustrada en un navegador desde tu copia local. [Español](tutorial.html#es) · [English](tutorial.html#en)
 
@@ -27,9 +29,24 @@ Estado registrado al **8 de diciembre de 2026**. [Evidencia de entrega](../specs
 
 1. En Jira, creá un espacio de software **Kanban gestionado por el equipo**. Escribí **Patagonia Energy Development Demo** como nombre y reemplazá la clave sugerida por **`PED`**. Usá un espacio privado, vacío y dedicado a esta prueba. Agregá la cuenta revisora como **Lector** para que pueda ver los ítems. [Crear un espacio de Jira](https://support.atlassian.com/jira-software-cloud/docs/create-edit-and-delete-team-managed-projects/) · [Acceso y roles de Jira](https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/)
 2. Verificá que la app pueda identificar el tipo de trabajo **Tarea** (**Task**) y que ese tipo permita editar resumen, descripción y etiquetas al crear. Dejá la fecha de vencimiento como opcional. Cualquier otro campo obligatorio debe tener valor predeterminado.
-3. Con la cuenta que operará la demo, abrí **Control Tower X** desde la navegación de `PED`. Esta cuenta necesita permisos Jira para ver el espacio, administrarlo y crear ítems. Si Jira o Forge pide consentimiento para acceder con tu cuenta, revisalo y autorizalo para continuar.
+3. Con la cuenta que operará la demo, abrí `PED` en Jira y elegí **Control Tower X** desde la navegación del espacio. En staging, la pestaña puede mostrar **Control Tower X Entorno de ensayo**. Si no aparece entre las primeras pestañas, buscala en el menú de pestañas adicionales. **Resumen** es la vista propia de Jira. El panel de la app se abre desde **Control Tower X → Vista general**. La cuenta operadora necesita permisos Jira para ver el espacio, administrarlo y crear ítems. Si Jira o Forge pide consentimiento para acceder con tu cuenta, revisalo y autorizalo para continuar.
 4. Abrí **Estado de la instalación → Datos de demostración → Ver plan de carga**. Confirmá que `PED` está dedicado a la demo y autorizá la creación de **120 ítems sintéticos**. Elegí **Cargar datos**. La carga establece el rol `ADMIN` de Control Tower X para la cuenta que la inició. [Perfil de evaluación](../specs/010-release/plan.md#perfil-de-evaluación)
 5. Si ves **Guardando el modelo en Forge**, usá **Actualizar estado** hasta ver **Carga completa · 120 de 120 ítems vinculados**. Si la carga se interrumpe, consultá el estado y elegí **Reanudar carga** con la misma cuenta. Los vínculos se guardan por instalación.
+
+### Qué se carga en Jira
+
+La carga crea **120 tareas ficticias**, 20 por fase. Buscá el código `WP` en el título de la tarea o en **Explorar proyecto → Proyectos**. El código identifica el paquete de trabajo en la demo. Jira asigna su propia clave al crear cada ítem, por lo que los números `PED` pueden variar entre sitios.
+
+| Fase | Ejemplo de tarea | Qué representa |
+| --- | --- | --- |
+| Planificación | `[WP-001] Revisión de alcance` | Revisar qué trabajo incluye el plan. |
+| Permisos y accesos | `[WP-022] Validación documental` | Comprobar la documentación necesaria para gestionar el acceso. |
+| Suministro | `[WP-048] Recepción del kit A-17` | Recibir el kit que necesita el montaje. |
+| Montaje | `[WP-064] Montaje con EQ-017` | Realizar el montaje con el equipo de izaje `EQ-017`. |
+| Comisionado | `[WP-083] Comisionado posterior al montaje` | Preparar la puesta en servicio después del montaje. |
+| Entrega | `[WP-120] Hito de entrega del proyecto` | Marcar la entrega final tras el trabajo asociado. |
+
+La app también carga catálogos de **80 activos** y **15 contratistas** en Forge SQL. Podés consultarlos en **Explorar proyecto → Activos** y **Explorar proyecto → Contratistas**. En la demo verificada, el correctivo `PED-121` se agregó después de las 120 tareas iniciales. [Datos de prueba de Patagonia](../specs/002-data-model/tests.md#ct002-03) · [Prueba del correctivo](../specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026)
 
 ## 3. Configurá las dos cuentas
 
@@ -46,23 +63,57 @@ Con una sola cuenta podés llegar hasta **Pendiente de aprobación**. Para proba
 
 ## 4. Seguí A-17 en Vista general
 
-1. Abrí **Vista general**, buscá **Demora del suministro A-17** y seleccioná **Ver cadena de impacto**.
-2. Contrastá la fecha original, la fecha actualizada y el corte de datos. En la demo el corrimiento es de **15 días** y el arribo real figura sin dato. Seguí los enlaces que muestra la app desde la recepción **WP-048** al equipo **EQ-017**, el montaje **WP-064** y el comisionado **WP-083**. Las claves Jira se consultan en la instalación actual.
-3. Elegí **Abrir A-17 en Logística** para ver el envío, el proveedor principal y las referencias operativas. **Explorar proyecto** permite consultar los catálogos de trabajo, activos y contratistas. [Prueba de la cadena A-17](../specs/003-dashboard/tests.md)
+En **Vista general** vas a ver la fecha de corte, las alertas prioritarias, los indicadores del proyecto y el estado de las fuentes.
+
+1. Abrí **Vista general**, buscá **Demora del suministro A-17** y seleccioná **Ver cadena de impacto**. Si estás en el detalle de **Logística**, volvés al panel con **Vista general** en la barra superior de la app. Desde una tarea de Jira, volvé al espacio `PED` y abrí **Control Tower X → Vista general**.
+2. Seguí los enlaces desde la recepción **WP-048** hasta el equipo de izaje **EQ-017**, la tarea de montaje **WP-064** y el comisionado **WP-083**. Si se demora la recepción del kit, el montaje puede quedar a la espera y mover la puesta en servicio. Las claves Jira se consultan en la instalación actual.
+3. Elegí **Abrir A-17 en Logística** para ver el envío. También podés llegar desde **Explorar proyecto → Logística** y buscar `A-17`. [Prueba de la cadena A-17](../specs/003-dashboard/tests.md)
 
 ![Cadena A-17 con el equipo EQ-017, los enlaces PED-48, PED-64 y PED-83 y el insumo de 15 días para Futuros](tutorial-capturas/vista-general.jpg)
 
-*Vista general del sitio de desarrollo con el fixture sintético de Patagonia.*
+*Cadena de impacto del envío de prueba A-17 en Vista general.*
+
+### Cómo leer el detalle de Logística
+
+![Detalle de A-17 en Logística con las dos fechas estimadas, la cantidad, el contratista, el equipo y la fase de Suministro](tutorial-capturas/logistica-a17.png)
+
+*El envío A-17 lleva un kit para el equipo EQ-017 en Planta Horizonte. El detalle muestra al Contratista sintético 03 como proveedor principal.*
+
+- **ETA original** es la fecha estimada de llegada del plan base, el **28 de noviembre de 2026**. **ETA vigente** es la estimación actualizada, el **13 de diciembre de 2026**. Entre ambas hay **15 días corridos**. **Estado al corte · Riesgo por cambio de ETA** señala ese corrimiento y **Arribo observado · Sin dato** indica que al corte aún no hay una fecha de llegada registrada.
+- **Cantidad**, **Activo asociado**, **Área de recepción** y **Fase de recepción** ubican el envío. En la captura corresponden a **1 KIT**, **EQ-017**, **Planta Horizonte** y **Suministro**. En **Referencias vinculadas**, abrí **Trabajo WP-048** para seguir la recepción dentro de la app o **Jira PED-48 · WP-048** para ver la misma tarea en Jira. Los paquetes `WP-064` y `WP-083` enlazan con el montaje y el comisionado.
+- El **corte del 24 de noviembre de 2026** identifica el estado de los datos usado en la demo. Futuros toma una copia fija de esos datos, llamada **snapshot**, para calcular las corridas. En S1 aplica los 15 días sobre la ETA original una sola vez.
+- S2 conserva el atraso del proveedor principal y simula un kit equivalente de **CON-08**. La alternativa usa una ETA **5 días después de la original**. El modelo toma la primera llegada de cada muestra e incluye un compromiso hipotético de **USD 60.000** en el costo de S2. [Supuestos del motor Futuros](../specs/005-futuros-engine/plan.md)
 
 ## 5. Compará las corridas en Futuros
 
-1. Como A con `PLANNER`, abrí **Futuros**. Indicá **4.000** en **Muestras** y conservá la **Semilla compartida** que trae la app, o elegí una semilla de 32 caracteres hexadecimales en minúscula.
-2. Seleccioná **Ejecutar S0, S1 y S2**. S0 usa el plan base, S1 simula 15 días de atraso en A-17 y S2 evalúa el suministro alternativo. Esperá **Resultado publicado** en las tres corridas. Podés usar **Actualizar corridas activas** para comprobar el estado.
+Desde cualquier vista de la app, abrí **Futuros**. Un escenario es una versión del plan. Una corrida lo simula muchas veces con distintas duraciones de tareas y entregas, respeta las dependencias del proyecto y estima plazo, costo y esperas. En **Escenarios publicados → Escenario** podés elegir entre las cinco opciones de la demo.
+
+| Escenario | Qué cambia |
+| --- | --- |
+| **S0 · Plan base** | Mantiene las fechas y los recursos del plan original. |
+| **S1 · Retraso de suministro A-17** | Agrega 15 días corridos a la ETA original del kit. |
+| **S2 · Mitigación de suministro A-17** | Simula el atraso de S1 con la opción de usar un kit equivalente de `CON-08`. |
+| **S3 · Mantenimiento extendido** | Extiende el mantenimiento del equipo `EQ-017` hasta el día 12 del modelo. |
+| **S4 · Capacidad reducida de cuadrilla** | Reduce la capacidad de trabajo de `CR-01` durante una ventana acotada. |
+
+1. Como A con `PLANNER`, abrí **Futuros**. Escribí **4000** en **Muestras** y usá la **Semilla compartida** `00000000000000000000000020261125`. La semilla fija el punto de partida de los sorteos de la simulación para que las corridas se puedan reproducir y comparar. Tiene 32 caracteres hexadecimales en minúscula.
+2. Seleccioná **Ejecutar S0, S1 y S2** para repetir la comparación del atraso y la mitigación. Para calcular S3 o S4, elegilo en **Escenario** y pulsá **Ejecutar escenario**. Esperá **Resultado publicado** y usá **Actualizar corridas activas** si querés comprobar el estado.
 3. En **Comparar corridas**, elegí la corrida de S0 como base y las de S1 y S2 como alternativas. Pulsá **Comparar resultados**. Contrastá plazo y costo P80, objetivos, cobertura y el efecto de la alternativa. Abrí una corrida para ver su fecha de corte, modelo, semilla y huella del resultado. [Corridas verificadas y metodología](../specs/005-futuros-engine/tests.md)
+
+Si ordenás 100 resultados simulados de menor a mayor, **P80** es el valor cercano a la posición 80. Futuros lo calcula por separado para el plazo y el costo.
 
 ![Corrida S2 publicada con 4.000 muestras, plazo P80 de 30 días y costo P80 de USD 46.177.500](tutorial-capturas/futuros.jpg)
 
-*Resultado de S2 en el sitio de desarrollo. En este ejemplo, al menos el 80 % de las muestras termina en 30 días o menos a partir del corte.*
+*Resultado de S2 en el sitio de desarrollo. El plazo P80 corresponde a 30 días a partir del corte.*
+
+### Ejemplo · Probá un atraso de 10 días
+
+El editor permite poner nombre a una variante del plan base y elegir el atraso de A-17.
+
+1. Con el rol `PLANNER`, elegí **S0 · Plan base** en **Escenario** y pulsá **Clonar S0**.
+2. En **Nombre del escenario**, escribí **A-17 con atraso de 10 días**. En **Atraso de A-17 en días corridos**, ingresá **10**. El editor admite números enteros de **0 a 365** días.
+3. Pulsá **Publicar revisión**. Verificá que esté seleccionada la variante recién publicada y conservá **4000** muestras y la misma semilla que usaste para S0. Pulsá **Ejecutar escenario** para obtener su resultado.
+4. Cuando se publique la corrida, comparala con S0 usando **Comparar corridas**. El corte, el modelo, la semilla y la cantidad de muestras deben coincidir para calcular diferencias emparejadas. Cada revisión publicada conserva sus propios resultados. [Pruebas del editor y comparador](../specs/006-futuros-ui/tests.md)
 
 ## 6. Consultá la evidencia con Agent X
 

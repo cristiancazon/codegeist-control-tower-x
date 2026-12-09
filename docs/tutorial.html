@@ -238,6 +238,7 @@
     section { padding-block: 0 2.25rem; }
     section + section { border-top: 1px solid var(--line); padding-top: 2.2rem; }
     section h2 { margin-bottom: .9rem; }
+    .chapters section > h3 { margin-block: 1.15rem .45rem; }
     section ol, section ul { padding-inline-start: 1.4rem; }
     section ol li::marker { color: var(--accent); font-weight: 700; }
     .note, .example {
@@ -408,6 +409,7 @@
         <div class="chapters">
           <section id="en-start">
             <h2>Start with an account and a Jira site</h2>
+            <p><strong>Jira</strong> is Atlassian’s tool for recording and tracking team work. A work item can have a title, status, assignee and due date. Its key lets you find it again. In this demo, <code>PED-48</code> is the task for receiving the kit carried by shipment A-17. Control Tower X links Jira tasks to the shipment, simulations and decisions. <a href="https://support.atlassian.com/jira-software-cloud/docs/what-is-a-work-item/">What is a Jira work item?</a></p>
             <p>You can use Control Tower X in a web browser. Before you start, find out which Jira site and project you have access to.</p>
             <ol>
               <li><strong>Sign in to Atlassian.</strong> Open the invitation or Jira site link your administrator sent. Sign in or create an Atlassian account using the invited email address.</li>
@@ -452,11 +454,28 @@
               <li><strong>Confirm and load.</strong> Confirm that <code>PED</code> is dedicated to the demo and authorize creation of the 120 synthetic work items. Choose <strong lang="es">Cargar datos</strong>. This gives the operator the app's <code>ADMIN</code> role for the demo.</li>
               <li><strong>Wait for publication.</strong> Use <strong lang="es">Actualizar estado</strong> while Forge saves the model. When the panel says <strong lang="es">Carga completa · 120 de 120 ítems vinculados</strong>, open the native Jira list and check the total. If a batch pauses, refresh the status and choose <strong lang="es">Reanudar carga</strong> as the same operator.</li>
             </ol>
+            <h3>What the 120 Jira tasks represent</h3>
+            <p>Patagonia is a fictional energy project. Jira stores the demo work items as type <strong>Task</strong>, with 20 tasks in each of the six project phases. In Jira, open <strong>List</strong> inside <code>PED</code> to find them.</p>
+            <div class="table-scroll" role="region" aria-label="Examples of Patagonia work items" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">Phase</th><th scope="col">Task title in Jira</th><th scope="col">What the work involves</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Planning</th><td><code>WP-001</code> <span lang="es">Revisión de alcance</span></td><td>Agree on the work the project includes.</td></tr>
+                  <tr><th scope="row">Permits and access</th><td><code>WP-022</code> <span lang="es">Validación documental</span></td><td>Check the documentation required for access.</td></tr>
+                  <tr><th scope="row">Supply</th><td><code>WP-048</code> <span lang="es">Recepción del kit A-17</span></td><td>Receive the kit needed for installation. In the demo this is Jira task <code>PED-48</code>.</td></tr>
+                  <tr><th scope="row">Installation</th><td><code>WP-064</code> <span lang="es">Montaje con EQ-017</span></td><td>Carry out the installation using lifting equipment EQ-017.</td></tr>
+                  <tr><th scope="row">Commissioning</th><td><code>WP-083</code> <span lang="es">Comisionado posterior al montaje</span></td><td>Carry out checks before putting the installed equipment into service.</td></tr>
+                  <tr><th scope="row">Handover</th><td><code>WP-120</code> <span lang="es">Hito de entrega del proyecto</span></td><td>Mark handover once the work it depends on is complete.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Control Tower X has separate catalogs for the 80 assets and 15 contractors. The approved corrective task <code>PED-121</code> was added after the original 120 tasks in the verified demo. <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/src/domain/fixtures/patagonia.ts#L178-L237">Patagonia fixture</a></p>
             <p class="references"><a href="https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/">Jira project access and roles</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/plan.md#perfil-de-evaluación">Evaluation setup</a></p>
           </section>
 
           <section id="en-dashboard">
             <h2>Open the main dashboard</h2>
+            <p>If the shipment details are already open in Control Tower X, select <strong lang="es">Vista general</strong> in the top row. From Jira, follow the path below.</p>
             <ol class="entry-path" aria-label="Path to the Control Tower X dashboard">
               <li>Jira<span aria-hidden="true">→</span></li>
               <li>Projects or spaces<span aria-hidden="true">→</span></li>
@@ -513,22 +532,36 @@
 
           <section id="en-trace">
             <h2>Trace the A-17 delay</h2>
-            <p>In the Patagonia example, A-17 is the delayed shipment. Start from that shipment and trace the order in which receipt, installation and commissioning depend on each other.</p>
+            <p>In the Patagonia example, A-17 carries one kit needed for installation at Planta Horizonte. Follow the shipment from receipt to installation and commissioning.</p>
             <ol>
               <li>Open <strong lang="es">Vista general</strong>, find <strong lang="es">Demora del suministro A-17</strong> and select <strong lang="es">Ver cadena de impacto</strong>.</li>
-              <li>Compare the baseline and revised delivery dates and check the data cutoff. The synthetic example moves the expected delivery from <strong>November 28 to December 13</strong>, a shift of <strong>15 days</strong>. The actual arrival has no recorded date.</li>
-              <li>Follow the references from receipt <code>WP-048</code> through lifting equipment <code>EQ-017</code>, installation <code>WP-064</code> and commissioning <code>WP-083</code>. Use <strong lang="es">Abrir A-17 en Logística</strong> for the shipment or <strong lang="es">Explorar proyecto</strong> for its work packages.</li>
+              <li>Choose <strong lang="es">Abrir A-17 en Logística</strong> to check the shipment’s dates and see the alternate supply assumption.</li>
+              <li>Follow the references from receipt <code>WP-048</code> through lifting equipment <code>EQ-017</code>, installation <code>WP-064</code> and commissioning <code>WP-083</code>.</li>
             </ol>
+            <h3 id="en-shipment">Read the shipment details</h3>
+            <p>The screenshot shows <strong lang="es">Explorar proyecto → Logística → Envío A-17</strong>. <strong lang="es">Vista general</strong> takes you to the main dashboard, and <strong>Futuros</strong> opens the simulations.</p>
+            <figure class="screenshot">
+              <a href="tutorial-capturas/logistica-a17.png"><img src="tutorial-capturas/logistica-a17.png" width="870" height="869" loading="lazy" alt="Shipment A-17 in Logistics, with the original and revised estimated arrivals, the November 24 cutoff, S2 assumptions and links to the affected tasks."></a>
+              <figcaption>A-17 shipment record in the Patagonia demo. Open the screenshot to see the original screen at full size.</figcaption>
+            </figure>
+            <dl class="guide-facts">
+              <div><dt lang="es">ETA original y ETA vigente</dt><dd>ETA means estimated time of arrival. The original date was November 28, 2026. The primary supplier’s revised estimate was December 13, 15 days later.</dd></div>
+              <div><dt lang="es">Arribo observado y estado al corte</dt><dd>The November 24, 2026 snapshot had no recorded arrival. The revised estimate points to a risk of delay.</dd></div>
+              <div><dt>Quantity, supplier and destination</dt><dd>Contractor 03 handles the primary delivery of one kit to Planta Horizonte during the supply phase. Lifting equipment <code>EQ-017</code> is linked to the installation work that needs the kit.</dd></div>
+              <div><dt lang="es">S2 · Hipótesis de proveedor alternativo</dt><dd>The model adds a compatible supplier, <code>CON-08</code>, whose simulated arrival is five calendar days after the baseline estimate for each sample. It uses the earlier of the two arrivals and includes a hypothetical USD 60,000 commitment in S2.</dd></div>
+              <div><dt lang="es">Referencias vinculadas</dt><dd>Follow receipt <code>PED-48</code> → installation <code>PED-64</code> → commissioning <code>PED-83</code>. <strong lang="es">Trabajo WP-…</strong> opens the activity in Control Tower X. <strong>Jira PED-… ↗</strong> opens the corresponding Jira task.</dd></div>
+            </dl>
             <aside class="example">
               <h3>Example · Start from the receipt</h3>
               <p>In <strong lang="es">Explorar proyecto</strong>, search for <code>A-17</code>, apply the filters and open <code>WP-048</code>. In the verified demo it linked to <code>PED-48</code>. Open its successor <code>WP-064</code> to find the commissioning dependency. Use the Jira keys assigned in your installation.</p>
             </aside>
-            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/003-dashboard/tests.md">A-17 trace evidence</a></p>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/003-dashboard/tests.md">A-17 trace evidence</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/src/domain/fixtures/patagonia.ts#L518-L580">Scenario assumptions</a></p>
           </section>
 
           <section id="en-futuros">
             <h2>Run and compare scenarios in Futuros</h2>
-            <p>A <strong>scenario</strong> is one version of the plan. A <strong>run</strong> simulates that scenario many times, varying things like delivery or task durations. The <strong>snapshot</strong> is a fixed copy of the project data at the cutoff date. The <strong>shared seed</strong> is a starting code that lets each scenario use comparable samples and lets you repeat the calculation.</p>
+            <p>Open <strong>Futuros</strong> from any Control Tower X view. A <strong>scenario</strong> is one version of the plan. A <strong>run</strong> simulates that scenario many times, varying delivery and task durations and following the dependencies between tasks. It estimates project finish time, cost and waiting time. The <strong>snapshot</strong> is a fixed copy of the project data at the cutoff date. The <strong>shared seed</strong> is a starting code that lets each scenario use comparable samples and lets you repeat the calculation.</p>
+            <p>In <strong lang="es">Escenario</strong>, choose the baseline (<strong>S0</strong>), a 15-day delay (<strong>S1</strong>), alternate supply (<strong>S2</strong>), extended maintenance (<strong>S3</strong>) or reduced crew capacity (<strong>S4</strong>). To run the selected scenario, choose <strong lang="es">Ejecutar escenario</strong>.</p>
             <ol>
               <li>As A, open <strong>Futuros</strong>, confirm the assignment and choose <strong lang="es">Asignar mi rol PLANNER en PED</strong>.</li>
               <li>Set <strong lang="es">Muestras</strong> to <strong>4,000</strong>. For this example use the shared seed <code>00000000000000000000000020261125</code>. The seed must contain 32 lowercase hexadecimal characters.</li>
@@ -552,7 +585,15 @@
               <a href="tutorial-capturas/futuros.jpg"><img src="tutorial-capturas/futuros.jpg" width="1100" height="545" loading="lazy" alt="Published S2 run showing 4,000 samples, 30 days for schedule P80, USD 46,177,500 for cost P80 and 93.48 percent joint success."></a>
               <figcaption>A published S2 run using the November 24, 2026 cutoff. This screenshot comes from the development demo.</figcaption>
             </figure>
-            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/005-futuros-engine/plan.md">Futuros methodology</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026">Independent staging results</a></p>
+            <h3 id="en-custom-scenario">Try a delay you choose</h3>
+            <p>With the <code>PLANNER</code> role, you can name a variant of S0 and set the A-17 delay from 0 to 365 calendar days. That editor uses the same underlying project plan. For example, try “What if A-17 is 10 days late?”</p>
+            <ol>
+              <li>In <strong lang="es">Escenario</strong>, select <strong lang="es">S0 · Plan base</strong> and choose <strong lang="es">Clonar S0</strong>.</li>
+              <li>Enter a name such as <strong>A-17 with a 10-day delay</strong>. Enter <code>10</code> in <strong lang="es">Atraso de A-17 en días corridos</strong> and select <strong lang="es">Publicar revisión</strong> to save the assumption.</li>
+              <li>Choose <strong lang="es">Ejecutar escenario</strong>. To compare with S0, use the same project snapshot, seed and number of samples in both runs.</li>
+              <li>When the run says <strong lang="es">Resultado publicado</strong>, open it. Under <strong lang="es">Comparar corridas</strong>, choose S0 as the baseline and your variant as the first alternative, then choose <strong lang="es">Comparar resultados</strong>.</li>
+            </ol>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/006-futuros-ui/tests.md">Scenario editor tests</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/005-futuros-engine/plan.md">Futuros methodology</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026">Independent staging results</a></p>
           </section>
 
           <section id="en-agent">
@@ -708,6 +749,7 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
         <div class="chapters">
           <section id="es-primeros-pasos">
             <h2>Empezá con una cuenta y un sitio Jira</h2>
+            <p><strong>Jira</strong> es la herramienta de Atlassian para registrar y seguir el trabajo del equipo. Una tarea puede tener título, estado, responsable y fecha. Su clave permite encontrarla. En esta demo, <code>PED-48</code> es la tarea para recibir el kit del envío A-17. Control Tower X vincula las tareas de Jira con el envío, las simulaciones y las decisiones. <a href="https://support.atlassian.com/jira-software-cloud/docs/what-is-a-work-item/">Qué es un ítem de trabajo de Jira</a></p>
             <p>Podés usar Control Tower X desde un navegador. Para empezar, identificá el sitio Jira y el proyecto a los que tenés acceso.</p>
             <ol>
               <li><strong>Ingresá a Atlassian.</strong> Abrí la invitación o el enlace a Jira que te envió el administrador. Iniciá sesión o creá una cuenta Atlassian con el correo que recibió la invitación.</li>
@@ -752,11 +794,28 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
               <li><strong>Confirmá la carga.</strong> Confirmá que <code>PED</code> es exclusivo para la demo y autorizá la creación de los 120 ítems sintéticos. Elegí <strong>Cargar datos</strong>. La carga establece el rol <code>ADMIN</code> de la app para la cuenta operadora.</li>
               <li><strong>Esperá la publicación.</strong> Usá <strong>Actualizar estado</strong> mientras Forge guarda el modelo. Cuando veas <strong>Carga completa · 120 de 120 ítems vinculados</strong>, comprobá el total en la lista nativa de Jira. Si se interrumpe un lote, actualizá el estado y elegí <strong>Reanudar carga</strong> con la misma cuenta.</li>
             </ol>
+            <h3>Qué representan las 120 tareas</h3>
+            <p>Patagonia es un proyecto energético ficticio. Jira guarda los ítems de la demo como tipo <strong>Tarea</strong>, con 20 por cada una de las seis fases. En Jira, abrí <strong>Lista</strong> dentro de <code>PED</code> para encontrarlas.</p>
+            <div class="table-scroll" role="region" aria-label="Ejemplos de tareas de Patagonia" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">Fase</th><th scope="col">Título de la tarea en Jira</th><th scope="col">Qué trabajo representa</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Planificación</th><td><code>WP-001</code> Revisión de alcance</td><td>Acordar qué trabajo incluye el proyecto.</td></tr>
+                  <tr><th scope="row">Permisos y accesos</th><td><code>WP-022</code> Validación documental</td><td>Revisar la documentación necesaria para habilitar el acceso.</td></tr>
+                  <tr><th scope="row">Suministro</th><td><code>WP-048</code> Recepción del kit A-17</td><td>Recibir el kit que necesita el montaje. En la demo, es la tarea Jira <code>PED-48</code>.</td></tr>
+                  <tr><th scope="row">Montaje</th><td><code>WP-064</code> Montaje con EQ-017</td><td>Realizar el montaje con el equipo de izaje EQ-017.</td></tr>
+                  <tr><th scope="row">Comisionado</th><td><code>WP-083</code> Comisionado posterior al montaje</td><td>Hacer las pruebas previas a la puesta en servicio.</td></tr>
+                  <tr><th scope="row">Entrega</th><td><code>WP-120</code> Hito de entrega del proyecto</td><td>Marcar la entrega final cuando se completa el trabajo del que depende.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Los 80 activos y los 15 contratistas se consultan en catálogos de Control Tower X. El correctivo aprobado <code>PED-121</code> se agregó después de las 120 tareas iniciales en la demo verificada. <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/src/domain/fixtures/patagonia.ts#L178-L237">Datos de Patagonia</a></p>
             <p class="references"><a href="https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/">Acceso y roles Jira</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/plan.md#perfil-de-evaluación">Configuración de evaluación</a></p>
           </section>
 
           <section id="es-panel">
             <h2>Ingresá al panel principal</h2>
+            <p>Si ya tenés abierta la ficha del envío en Control Tower X, elegí <strong>Vista general</strong> en la fila de arriba. Desde Jira, seguí esta ruta.</p>
             <ol class="entry-path" aria-label="Ruta al panel principal de Control Tower X">
               <li>Jira<span aria-hidden="true">→</span></li>
               <li>Espacios o proyectos<span aria-hidden="true">→</span></li>
@@ -813,22 +872,36 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
 
           <section id="es-trazabilidad">
             <h2>Seguí la demora de A-17</h2>
-            <p>En Patagonia, A-17 es el envío demorado. Partí de esa entrega y seguí cómo la recepción, el montaje y el comisionado (las pruebas previas a la puesta en servicio) dependen entre sí.</p>
+            <p>En Patagonia, el envío A-17 lleva un kit necesario para el montaje en Planta Horizonte. Seguí el trabajo desde la recepción hasta el montaje y el comisionado, que incluye las pruebas previas a la puesta en servicio.</p>
             <ol>
               <li>Abrí <strong>Vista general</strong>, buscá <strong>Demora del suministro A-17</strong> y elegí <strong>Ver cadena de impacto</strong>.</li>
-              <li>Compará la fecha inicial y la prevista y revisá el corte de datos. En el ejemplo sintético, la entrega prevista pasa del <strong>28 de noviembre al 13 de diciembre</strong>, un corrimiento de <strong>15 días</strong>. El arribo real figura sin fecha.</li>
-              <li>Seguí las referencias desde la recepción <code>WP-048</code> hasta el equipo de izaje <code>EQ-017</code>, el montaje <code>WP-064</code> y el comisionado <code>WP-083</code>. Usá <strong>Abrir A-17 en Logística</strong> para ver el envío o <strong>Explorar proyecto</strong> para sus paquetes de trabajo.</li>
+              <li>Elegí <strong>Abrir A-17 en Logística</strong> para consultar las fechas del envío y la hipótesis de suministro alternativo.</li>
+              <li>Seguí las referencias desde la recepción <code>WP-048</code> hasta el equipo de izaje <code>EQ-017</code>, el montaje <code>WP-064</code> y el comisionado <code>WP-083</code>.</li>
             </ol>
+            <h3 id="es-ficha-a17">Leé la ficha del envío</h3>
+            <p>La captura muestra <strong>Explorar proyecto → Logística → Envío A-17</strong>. Desde esa pantalla, <strong>Vista general</strong> vuelve al panel principal y <strong>Futuros</strong> abre las simulaciones.</p>
+            <figure class="screenshot">
+              <a href="tutorial-capturas/logistica-a17.png"><img src="tutorial-capturas/logistica-a17.png" width="870" height="869" loading="lazy" alt="Ficha logística del envío A-17 con la llegada estimada original y vigente, el corte del 24 de noviembre, la hipótesis S2 y los enlaces a las tareas afectadas."></a>
+              <figcaption>Ficha de A-17 en la demo Patagonia. Abrí la captura para ver la pantalla original a tamaño completo.</figcaption>
+            </figure>
+            <dl class="guide-facts">
+              <div><dt>ETA original y ETA vigente</dt><dd>ETA significa fecha estimada de llegada. La original era el 28 de noviembre de 2026. La estimación actualizada del proveedor principal era el 13 de diciembre, 15 días después.</dd></div>
+              <div><dt>Arribo observado y estado al corte</dt><dd>La copia de datos del 24 de noviembre de 2026 todavía no tenía un arribo registrado. El cambio de fecha estimada señala un riesgo de atraso.</dd></div>
+              <div><dt>Cantidad, proveedor y destino</dt><dd>El Contratista sintético 03 entrega un kit a Planta Horizonte en la fase de Suministro. El equipo de izaje <code>EQ-017</code> está vinculado al montaje que necesita ese kit.</dd></div>
+              <div><dt>S2 · Hipótesis de proveedor alternativo</dt><dd>El modelo incorpora a <code>CON-08</code>, un proveedor compatible. En cada muestra, estima su llegada cinco días corridos después de la fecha base y toma la primera llegada entre los dos proveedores. El costo de S2 incluye el compromiso hipotético de USD 60.000.</dd></div>
+              <div><dt>Referencias vinculadas</dt><dd>Seguí recepción <code>PED-48</code> → montaje <code>PED-64</code> → comisionado <code>PED-83</code>. <strong>Trabajo WP-…</strong> abre el detalle en Control Tower X. <strong>Jira PED-… ↗</strong> abre la tarea en Jira.</dd></div>
+            </dl>
             <aside class="example">
               <h3>Ejemplo · Partí de la recepción</h3>
               <p>En <strong>Explorar proyecto</strong>, buscá <code>A-17</code>, aplicá los filtros y abrí <code>WP-048</code>. En la demo verificada estaba vinculado a <code>PED-48</code>. Abrí su sucesor <code>WP-064</code> para encontrar la dependencia del comisionado. Usá las claves Jira que correspondan a tu instalación.</p>
             </aside>
-            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/003-dashboard/tests.md">Evidencia de la cadena de A-17</a></p>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/003-dashboard/tests.md">Evidencia de la cadena de A-17</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/src/domain/fixtures/patagonia.ts#L518-L580">Supuestos de los escenarios</a></p>
           </section>
 
           <section id="es-futuros">
             <h2>Ejecutá y compará escenarios en Futuros</h2>
-            <p>Un <strong>escenario</strong> es una versión del plan. Una <strong>corrida</strong> simula esa versión muchas veces y varía datos como los tiempos de entrega o la duración de las tareas. El <strong>snapshot</strong> es una copia fija de los datos del proyecto a la fecha de corte. La <strong>semilla compartida</strong> es un código que permite usar muestras comparables entre escenarios y repetir el cálculo.</p>
+            <p>Abrí <strong>Futuros</strong> desde cualquier vista de Control Tower X. Un <strong>escenario</strong> es una versión del plan. Una <strong>corrida</strong> simula esa versión muchas veces y varía los tiempos de entrega o la duración de las tareas, respetando sus dependencias. Estima el plazo, el costo y las esperas. El <strong>snapshot</strong> es una copia fija de los datos del proyecto a la fecha de corte. La <strong>semilla compartida</strong> permite usar muestras comparables entre escenarios y repetir el cálculo.</p>
+            <p>En <strong>Escenario</strong> podés elegir el plan base (<strong>S0</strong>), un atraso de 15 días (<strong>S1</strong>), el proveedor alternativo (<strong>S2</strong>), mantenimiento extendido (<strong>S3</strong>) o capacidad reducida de cuadrilla (<strong>S4</strong>). Para calcular el escenario elegido, pulsá <strong>Ejecutar escenario</strong>.</p>
             <ol>
               <li>Como A, abrí <strong>Futuros</strong>, confirmá la asignación y elegí <strong>Asignar mi rol PLANNER en PED</strong>.</li>
               <li>Ingresá <strong>4.000</strong> en <strong>Muestras</strong>. Para este ejemplo, usá la <strong>Semilla compartida</strong> <code>00000000000000000000000020261125</code>. La semilla debe tener 32 caracteres hexadecimales en minúscula.</li>
@@ -852,7 +925,15 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
               <a href="tutorial-capturas/futuros.jpg"><img src="tutorial-capturas/futuros.jpg" width="1100" height="545" loading="lazy" alt="Corrida publicada de S2 con 4.000 muestras, plazo P80 de 30 días, costo P80 de USD 46.177.500 y cumplimiento conjunto de 93,48 por ciento."></a>
               <figcaption>Corrida publicada de S2 con corte al 24 de noviembre de 2026. La captura corresponde a la demo de desarrollo.</figcaption>
             </figure>
-            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/005-futuros-engine/plan.md">Metodología de Futuros</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026">Resultados de staging independiente</a></p>
+            <h3 id="es-escenario-propio">Probá un atraso que elijas vos</h3>
+            <p>Con el rol <code>PLANNER</code>, podés nombrar una variante de S0 y definir el atraso de A-17 entre 0 y 365 días corridos. El editor usa el plan de tareas de la demo. Por ejemplo, probá la pregunta «¿Qué pasa si A-17 se atrasa 10 días?».</p>
+            <ol>
+              <li>En <strong>Escenario</strong>, elegí <strong>S0 · Plan base</strong> y pulsá <strong>Clonar S0</strong>.</li>
+              <li>Poné un nombre, por ejemplo <strong>A-17 con 10 días de atraso</strong>. Escribí <code>10</code> en <strong>Atraso de A-17 en días corridos</strong> y pulsá <strong>Publicar revisión</strong> para guardar la hipótesis.</li>
+              <li>Pulsá <strong>Ejecutar escenario</strong>. Para comparar la variante con S0, usá el mismo corte, la misma semilla y la misma cantidad de muestras en las dos corridas.</li>
+              <li>Cuando figure <strong>Resultado publicado</strong>, abrí la corrida. En <strong>Comparar corridas</strong>, elegí S0 como base y tu variante como primera alternativa. Pulsá <strong>Comparar resultados</strong>.</li>
+            </ol>
+            <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/006-futuros-ui/tests.md">Pruebas del editor de escenarios</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/005-futuros-engine/plan.md">Metodología de Futuros</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/tests.md#instalación-y-primer-acceso-en-el-sitio-independiente-del-8-de-diciembre-de-2026">Resultados de staging independiente</a></p>
           </section>
 
           <section id="es-agent">
