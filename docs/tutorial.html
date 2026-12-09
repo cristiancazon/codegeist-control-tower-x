@@ -249,6 +249,33 @@
     }
     .note p, .example p { margin: .35rem 0 0; }
     .example { background: var(--surface); }
+    section .entry-path {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .35rem .6rem;
+      list-style: none;
+      margin: 0 0 1.1rem;
+      padding: .8rem .95rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      background: var(--soft);
+      color: var(--ink);
+      font-weight: 650;
+    }
+    .entry-path li { margin: 0; }
+    .entry-path span { margin-inline-start: .6rem; color: var(--accent); }
+    .guide-facts { margin-block: .8rem 1.1rem; }
+    .guide-facts > div {
+      display: grid;
+      grid-template-columns: minmax(8rem, .4fr) minmax(0, 1fr);
+      gap: .2rem 1.1rem;
+      padding-block: .65rem;
+      border-top: 1px solid var(--line);
+    }
+    .guide-facts dt { color: var(--ink); font-weight: 700; }
+    .guide-facts dd { margin: 0; }
+    .technology-details { margin-block: .7rem 1rem; }
     .references, footer { font-size: .89rem; color: var(--muted); }
     .table-scroll { overflow-x: auto; margin-block: 1rem; }
     table { width: 100%; border-collapse: collapse; background: var(--surface); }
@@ -275,6 +302,7 @@
       .languages { gap: .12rem; }
       .languages a { padding-inline: .35rem; }
       .product .workflow { grid-template-columns: minmax(0, 1fr); }
+      .guide-facts > div { grid-template-columns: minmax(0, 1fr); }
       th, td { padding-inline: .52rem; }
     }
     @media print {
@@ -309,8 +337,8 @@
           <h1 id="en-title" tabindex="-1">Understand a delay’s impact in Jira</h1>
           <p class="intro"><strong>Control Tower X</strong> is a Jira Cloud app for teams delivering large energy and infrastructure projects. It shows which work a disruption puts at risk, helps compare responses by time and cost, and records the agreed action as a Jira task.</p>
           <nav class="hero-actions" aria-label="Explore Control Tower X">
-            <a class="primary" href="#en-product">See how it works</a>
-            <a href="#en-install">Go to the step-by-step guide</a>
+            <a class="primary" href="#en-start">Start from scratch</a>
+            <a href="#en-dashboard">How to open the dashboard</a>
           </nav>
         </div>
         <figure class="screenshot product-visual">
@@ -364,8 +392,11 @@
         <nav class="index" aria-labelledby="en-index-title">
           <h2 id="en-index-title">Step-by-step guide</h2>
           <ol>
+            <li><a href="#en-start">Get your account and access</a></li>
             <li><a href="#en-install">Install in Jira</a></li>
             <li><a href="#en-setup">Prepare and load Patagonia</a></li>
+            <li><a href="#en-dashboard">Open the main dashboard</a></li>
+            <li><a href="#en-technologies">Understand the Atlassian tools</a></li>
             <li><a href="#en-trace">Trace shipment A-17</a></li>
             <li><a href="#en-futuros">Run and compare scenarios</a></li>
             <li><a href="#en-agent">Ask Agent X</a></li>
@@ -375,6 +406,22 @@
         </nav>
 
         <div class="chapters">
+          <section id="en-start">
+            <h2>Start with an account and a Jira site</h2>
+            <p>You can use Control Tower X in a web browser. Before you start, find out which Jira site and project you have access to.</p>
+            <ol>
+              <li><strong>Sign in to Atlassian.</strong> Open the invitation or Jira site link your administrator sent. Sign in or create an Atlassian account using the invited email address.</li>
+              <li><strong>Open the right Jira site.</strong> A site is your team’s Jira address, such as <code>your-site.atlassian.net</code>. If you’re joining a demo, use the address in your invitation. If you’re organizing one, use an existing Jira Cloud test site or have the administrator set one up.</li>
+              <li><strong>Check your project access.</strong> A project groups related work items and may be called a <strong>space</strong> in Jira. The Patagonia demo project is <strong>Patagonia Energy Development Demo</strong>. Its short key is <code>PED</code>, which appears in work item IDs such as <code>PED-48</code>. In a private project, ask the project administrator to add your account.</li>
+            </ol>
+            <aside class="note">
+              <h3>Choose where to start</h3>
+              <p>If your team already set up the demo and invited you, follow <a href="#en-dashboard">the steps to open the dashboard</a>.</p>
+              <p>If you’re setting it up, the <strong>Jira site administrator</strong> installs the app. The <strong>project operator</strong> can view and administer the project and create work items. A second account joins as a Jira <strong>Viewer</strong> and activates its review role later in Control Tower X.</p>
+            </aside>
+            <p class="references"><a href="https://support.atlassian.com/atlassian-account/docs/create-an-atlassian-account/">Create an Atlassian account</a> · <a href="https://support.atlassian.com/user-management/docs/invite-a-user/">Invite a user</a> · <a href="https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/">Provision a Forge demo site</a></p>
+          </section>
+
           <section id="en-install" tabindex="-1">
             <h2>Install in Jira</h2>
             <p>Use a Jira Cloud test site and two Jira accounts. For Agent X, the site and the active account need access to Rovo Chat. The app labels shown in Spanish below are the labels used in the walkthrough.</p>
@@ -382,7 +429,7 @@
               <li><strong>Open the distribution link.</strong> Sign in as a Jira site administrator and open the Control Tower X link supplied by the demo operator.</li>
               <li><strong>Review the listing.</strong> Check the app name, the privacy notice and the permissions. Version 3.0.0 asks to view Jira tasks (<code>read:jira-work</code>), create and manage them (<code>write:jira-work</code>) and report personal data to Atlassian (<code>report:personal-data</code>).</li>
               <li><strong>Select the test site.</strong> Choose <strong>Get app</strong>, select a Jira Cloud test site for a first installation of Control Tower X and choose <strong>Install</strong>. If the app is already present, check the installed environment or version with the site administrator.</li>
-              <li><strong>Check the environment.</strong> In your test project, look for <strong>Control Tower X</strong> in project navigation. The staging tab is labeled <strong lang="es">Control Tower X Entorno de ensayo</strong>.</li>
+              <li><strong>Check the installation.</strong> If there is already a test project, open the app from its project navigation. If you are starting with an empty site, <a href="#en-setup">create the Patagonia project</a> first.</li>
             </ol>
             <figure class="screenshot installer">
               <a href="tutorial-capturas/instalacion.jpg"><img src="tutorial-capturas/instalacion.jpg" width="800" height="615" loading="lazy" alt="Historical Atlassian installation listing for Control Tower X with Get app, privacy details and Jira permissions."></a>
@@ -401,11 +448,67 @@
               <li><strong>Create a private test project.</strong> Open Jira's project or space menu and choose <strong>Create space</strong>. Select the Kanban software template and the team-managed option. Enter <strong>Patagonia Energy Development Demo</strong> as the name and <code>PED</code> as the key. Keep it empty for the first load.</li>
               <li><strong>Check the Task work type.</strong> Open the project's work type settings. Summary, description and labels must be editable on creation. Set the due date as optional and provide defaults for any other required fields.</li>
               <li><strong>Set up the two accounts.</strong> Account A, the operator, needs permission to view and administer <code>PED</code> and create work items. In <strong>Space settings → Access</strong>, explicitly add account B, the reviewer, as a Jira Viewer so B can see the 120 items.</li>
-              <li><strong>Preview the load as A.</strong> Open Control Tower X from the project navigation. If Jira prompts for consent, review the access before continuing. In the app, choose <strong lang="es">Estado de la instalación → Datos de demostración → Ver plan de carga</strong>. Verify the project and the starting count of <strong>0 of 120</strong>.</li>
+              <li><strong>Preview the load as A.</strong> <a href="#en-dashboard">Open Control Tower X from the project navigation</a>. If Jira prompts for consent, review the access before continuing. In the app, choose <strong lang="es">Estado de la instalación → Datos de demostración → Ver plan de carga</strong>. Verify the project and the starting count of <strong>0 of 120</strong>.</li>
               <li><strong>Confirm and load.</strong> Confirm that <code>PED</code> is dedicated to the demo and authorize creation of the 120 synthetic work items. Choose <strong lang="es">Cargar datos</strong>. This gives the operator the app's <code>ADMIN</code> role for the demo.</li>
               <li><strong>Wait for publication.</strong> Use <strong lang="es">Actualizar estado</strong> while Forge saves the model. When the panel says <strong lang="es">Carga completa · 120 de 120 ítems vinculados</strong>, open the native Jira list and check the total. If a batch pauses, refresh the status and choose <strong lang="es">Reanudar carga</strong> as the same operator.</li>
             </ol>
             <p class="references"><a href="https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/">Jira project access and roles</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/plan.md#perfil-de-evaluación">Evaluation setup</a></p>
+          </section>
+
+          <section id="en-dashboard">
+            <h2>Open the main dashboard</h2>
+            <ol class="entry-path" aria-label="Path to the Control Tower X dashboard">
+              <li>Jira<span aria-hidden="true">→</span></li>
+              <li>Projects or spaces<span aria-hidden="true">→</span></li>
+              <li>PED<span aria-hidden="true">→</span></li>
+              <li>Control Tower X<span aria-hidden="true">→</span></li>
+              <li lang="es">Vista general</li>
+            </ol>
+            <ol>
+              <li><strong>Find the project in Jira.</strong> Open <strong>Projects</strong> or <strong>Spaces</strong> in the left sidebar and select <strong>Patagonia Energy Development Demo</strong>. You can also search for its name or <code>PED</code>. Verify the project name at the top of the page.</li>
+              <li><strong>Open the app in the project’s top navigation.</strong> In the row with Jira’s <strong>Summary</strong> and <strong>Board</strong> tabs, choose <strong>Control Tower X</strong>. The test version is labeled <strong lang="es">Control Tower X Entorno de ensayo</strong>. On narrower windows, look for it under the menu for more tabs at the end of the row.</li>
+              <li><strong>Choose <span lang="es">Vista general</span>.</strong> This is the app’s main dashboard. Jira’s <strong>Summary</strong> displays native work item activity. The app’s <strong lang="es">Vista general</strong> displays project progress, supply alerts and their impact. In Patagonia, look for <strong lang="es">Demora del suministro A-17</strong> and open <strong lang="es">Ver cadena de impacto</strong> to see the tasks affected by the delayed kit.</li>
+            </ol>
+            <dl class="guide-facts">
+              <div><dt lang="es">Vista general</dt><dd>Main dashboard. Review progress, milestones, alerts and the work affected by a disruption.</dd></div>
+              <div><dt lang="es">Explorar proyecto</dt><dd>Browse work items, shipments, equipment and contractors. Open a record to see its sources and relationships.</dd></div>
+              <div><dt>Futuros</dt><dd>Run and compare alternate plans for schedule and cost. Starting a run requires the app’s <code>PLANNER</code> role.</dd></div>
+              <div><dt lang="es">Decisiones</dt><dd>Submit, review or confirm a corrective action in Jira with the appropriate role.</dd></div>
+              <div><dt lang="es">Estado de la instalación</dt><dd>Expand this section under the app views to check the connection, refresh integration status or view progress loading the demo data.</dd></div>
+            </dl>
+            <aside class="note">
+              <h3>If the tab or alert is missing</h3>
+              <p>If you can see <code>PED</code> but the app tab is missing, check the additional tabs menu and ask the site administrator to verify the installation on that site. If the app opens and A-17 is absent, check that <strong lang="es">Datos de demostración</strong> shows <strong>120 of 120 items linked</strong> and that your account has access to the project data. <strong lang="es">Operativa</strong> refers to the app connection.</p>
+            </aside>
+            <p class="references"><a href="https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-project-page/">How Forge adds a Jira project tab</a></p>
+          </section>
+
+          <section id="en-technologies">
+            <h2>What each Atlassian tool does</h2>
+            <p>In Patagonia, Jira keeps the tasks, Forge runs the application and Futuros calculations, and Rovo lets you ask Agent X about the published evidence.</p>
+            <dl class="guide-facts">
+              <div><dt>Atlassian Administration</dt><dd>Site administrators use it to invite people, grant access to Jira and manage connected apps. The project administrator manages your role in <code>PED</code>. <a href="https://support.atlassian.com/user-management/docs/invite-a-user/">Manage user access</a></dd></div>
+              <div><dt>Jira Cloud</dt><dd>The place where your team keeps projects, tasks and permissions. Control Tower X displays project evidence and creates an approved corrective task here using the active account’s permissions.</dd></div>
+              <div><dt>Atlassian Forge</dt><dd>The platform that hosts Control Tower X on Atlassian. The developer publishes versions for testing (<strong>staging</strong>) and distribution (<strong>production</strong>). The site administrator installs an app version on a Jira site. <a href="https://developer.atlassian.com/platform/forge/">Forge documentation</a></dd></div>
+              <div><dt>Forge Custom UI and Bridge</dt><dd>Custom UI is the app screen inside the Jira project. Bridge sends requests from that screen to Forge. Server functions called resolvers check the account, project and permissions, then use Jira’s API to read or write permitted work items. <a href="https://developer.atlassian.com/platform/forge/apis-reference/ui-api-bridge/bridge/">Forge Bridge</a> · <a href="https://developer.atlassian.com/platform/forge/runtime-reference/forge-resolver/">Resolvers</a></dd></div>
+              <div><dt>Forge SQL</dt><dd>The app’s database for each installation. It stores project snapshots, simulations, roles, proposals and approval records. Jira keeps the work items that those records refer to. <a href="https://developer.atlassian.com/platform/forge/storage-reference/sql/">Forge SQL</a></dd></div>
+              <div><dt>Forge Async Events</dt><dd>The background job queue. When you start a simulation, Futuros processes the samples in batches and publishes one result as the job finishes. You can follow its status from the app. <a href="https://developer.atlassian.com/platform/forge/runtime-reference/async-events-api/">Async Events</a></dd></div>
+              <div><dt>Atlassian Rovo and Agent X</dt><dd>Rovo provides the chat. Agent X is the Control Tower X agent you can open from the app when Rovo is available. It reads the evidence your account can see and cites Jira items or published Futuros results. Futuros calculates the numbers. <a href="https://support.atlassian.com/organization-administration/docs/manage-rovo-access/">Manage Rovo access</a></dd></div>
+            </dl>
+            <details class="technology-details">
+              <summary>Optional Atlassian integrations</summary>
+              <p>These appear as optional capabilities in the app. The distributed Patagonia demo uses the Jira, Forge and Rovo workflow above. Each optional capability requires its own setup and access before it can be used.</p>
+              <dl class="guide-facts">
+                <div><dt>Confluence</dt><dd>A place for team documentation, such as plans, procedures and technical notes. A configured integration can read authorized pages as additional evidence.</dd></div>
+                <div><dt>Jira Service Management</dt><dd>A service desk for requests and incidents. The optional profile can read an authorized safety or environmental incident linked to the project.</dd></div>
+                <div><dt>Assets</dt><dd>An inventory of equipment and other objects, such as a lifting device and its attributes. The optional profile can look up an authorized object.</dd></div>
+                <div><dt>Rovo MCP</dt><dd>A way to expose selected app actions as tools to an authorized external client. Agent X in this walkthrough runs in Rovo Chat.</dd></div>
+                <div><dt>Teamwork Graph</dt><dd>A service for exploring relationships between Atlassian records, such as a Jira work item and an organizational goal.</dd></div>
+                <div><dt>Rovo Skills</dt><dd>Reusable instructions and resources that can guide a Rovo agent through a particular task.</dd></div>
+              </dl>
+              <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/008-rovo-integrations/plan.md">Integration matrix and Atlassian references</a></p>
+            </details>
+            <p class="references">The app screen is built with React and TypeScript and packaged with Vite. Node.js runs the app’s server logic inside Forge. The developer uses Forge CLI and Developer Console to publish and monitor releases. <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/docs/architecture/ARQUITECTURA.md">Architecture and development tools</a></p>
           </section>
 
           <section id="en-trace">
@@ -534,8 +637,8 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
           <h1 id="es-title" tabindex="-1">Evaluá el impacto de un atraso en Jira</h1>
           <p class="intro"><strong>Control Tower X</strong> es una aplicación de Jira Cloud para equipos que ejecutan grandes proyectos de energía e infraestructura. Muestra qué tareas pone en riesgo un imprevisto, ayuda a comparar posibles respuestas por plazo y costo, y registra la acción acordada como una tarea de Jira.</p>
           <nav class="hero-actions" aria-label="Explorar Control Tower X">
-            <a class="primary" href="#es-producto">Ver cómo funciona</a>
-            <a href="#es-instalacion">Ir a la guía paso a paso</a>
+            <a class="primary" href="#es-primeros-pasos">Empezar desde cero</a>
+            <a href="#es-panel">Cómo abrir el panel</a>
           </nav>
         </div>
         <figure class="screenshot product-visual">
@@ -589,8 +692,11 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
         <nav class="index" aria-labelledby="es-index-title">
           <h2 id="es-index-title">Guía paso a paso</h2>
           <ol>
+            <li><a href="#es-primeros-pasos">Obtener cuenta y acceso</a></li>
             <li><a href="#es-instalacion">Instalar en Jira</a></li>
             <li><a href="#es-preparacion">Preparar y cargar Patagonia</a></li>
+            <li><a href="#es-panel">Abrir el panel principal</a></li>
+            <li><a href="#es-tecnologias">Entender las tecnologías de Atlassian</a></li>
             <li><a href="#es-trazabilidad">Seguir el envío A-17</a></li>
             <li><a href="#es-futuros">Ejecutar y comparar escenarios</a></li>
             <li><a href="#es-agent">Consultar a Agent X</a></li>
@@ -600,6 +706,22 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
         </nav>
 
         <div class="chapters">
+          <section id="es-primeros-pasos">
+            <h2>Empezá con una cuenta y un sitio Jira</h2>
+            <p>Podés usar Control Tower X desde un navegador. Para empezar, identificá el sitio Jira y el proyecto a los que tenés acceso.</p>
+            <ol>
+              <li><strong>Ingresá a Atlassian.</strong> Abrí la invitación o el enlace a Jira que te envió el administrador. Iniciá sesión o creá una cuenta Atlassian con el correo que recibió la invitación.</li>
+              <li><strong>Abrí el sitio Jira correcto.</strong> El sitio es la dirección de Jira del equipo, por ejemplo <code>tu-sitio.atlassian.net</code>. Si te sumás a una demo, usá la dirección de la invitación. Si la organizás, usá un sitio Jira Cloud de prueba existente o coordiná su creación con el administrador.</li>
+              <li><strong>Comprobá el acceso al proyecto.</strong> Un proyecto agrupa tareas relacionadas y Jira puede llamarlo <strong>espacio</strong>. El de la demo se llama <strong>Patagonia Energy Development Demo</strong>. Su clave corta es <code>PED</code> y aparece en identificadores como <code>PED-48</code>. Si el proyecto es privado, el administrador del proyecto debe agregar tu cuenta.</li>
+            </ol>
+            <aside class="note">
+              <h3>Elegí tu punto de partida</h3>
+              <p>Si el equipo ya preparó la demo y te invitó, seguí <a href="#es-panel">los pasos para abrir el panel</a>.</p>
+              <p>Si la estás preparando, el <strong>administrador del sitio Jira</strong> instala la app. La <strong>cuenta operadora</strong> puede ver y administrar el proyecto y crear tareas. Una segunda cuenta ingresa como <strong>Lector</strong> de Jira y más adelante activa su rol revisor en Control Tower X.</p>
+            </aside>
+            <p class="references"><a href="https://support.atlassian.com/atlassian-account/docs/create-an-atlassian-account/">Crear una cuenta Atlassian</a> · <a href="https://support.atlassian.com/user-management/docs/invite-a-user/">Invitar a una persona</a> · <a href="https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/">Preparar un sitio demo de Forge</a></p>
+          </section>
+
           <section id="es-instalacion" tabindex="-1">
             <h2>Instalá la app en Jira</h2>
             <p>Usá un sitio Jira Cloud de prueba y dos cuentas Jira. Para Agent X, el sitio y la cuenta activa necesitan acceso a Rovo Chat.</p>
@@ -607,7 +729,7 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
               <li><strong>Abrí el enlace de distribución.</strong> Iniciá sesión como administrador del sitio Jira y abrí el enlace de Control Tower X que te entregó el responsable de la demo.</li>
               <li><strong>Revisá la ficha.</strong> Comprobá el nombre, el aviso de privacidad y los permisos. La versión 3.0.0 pide acceso para consultar tareas de Jira (<code>read:jira-work</code>), crearlas y gestionarlas (<code>write:jira-work</code>), y reportar datos personales a Atlassian (<code>report:personal-data</code>).</li>
               <li><strong>Seleccioná el sitio de prueba.</strong> Elegí <strong lang="en">Get app</strong>, seleccioná un sitio Jira Cloud de prueba para una primera instalación de Control Tower X y elegí <strong lang="en">Install</strong>. Si la app ya está presente, consultá al administrador por el entorno o la versión instalada.</li>
-              <li><strong>Comprobá el entorno.</strong> Buscá <strong>Control Tower X</strong> en la navegación del proyecto. En staging, la pestaña se llama <strong>Control Tower X Entorno de ensayo</strong>.</li>
+              <li><strong>Comprobá la instalación.</strong> Si ya existe un proyecto de prueba, abrí la app desde la navegación del proyecto. Si partís de un sitio vacío, primero <a href="#es-preparacion">creá el proyecto Patagonia</a>.</li>
             </ol>
             <figure class="screenshot installer">
               <a href="tutorial-capturas/instalacion.jpg"><img src="tutorial-capturas/instalacion.jpg" width="800" height="615" loading="lazy" alt="Ficha histórica de instalación de Control Tower X con el botón Get app, el aviso de privacidad y los permisos de Jira."></a>
@@ -626,11 +748,67 @@ run and identify its cutoff, assumptions and limitations.</code></pre>
               <li><strong>Creá un proyecto privado de prueba.</strong> En el menú de proyectos o espacios de Jira, elegí <strong>Crear espacio</strong>. Seleccioná la plantilla de software Kanban y la opción gestionada por el equipo. Escribí <strong>Patagonia Energy Development Demo</strong> como nombre y <code>PED</code> como clave. Mantenelo vacío hasta la primera carga.</li>
               <li><strong>Revisá el tipo Tarea.</strong> Abrí la configuración de tipos de trabajo del proyecto. Jira debe permitir editar resumen, descripción y etiquetas al crear. Dejá la fecha de vencimiento como opcional y configurá valores predeterminados para los demás campos obligatorios.</li>
               <li><strong>Prepará las dos cuentas.</strong> La cuenta A, operadora, necesita ver y administrar <code>PED</code> y crear ítems. En <strong>Configuración del espacio → Acceso</strong>, agregá explícitamente la cuenta B, revisora, con el rol Jira <strong>Lector</strong> para que vea los 120 ítems.</li>
-              <li><strong>Consultá el plan como A.</strong> Abrí Control Tower X desde la navegación del proyecto. Si Jira pide consentimiento, revisá el acceso antes de continuar. Dentro de la app, elegí <strong>Estado de la instalación → Datos de demostración → Ver plan de carga</strong>. Comprobá el destino y el estado inicial de <strong>0 de 120</strong>.</li>
+              <li><strong>Consultá el plan como A.</strong> <a href="#es-panel">Abrí Control Tower X desde la navegación del proyecto</a>. Si Jira pide consentimiento, revisá el acceso antes de continuar. Dentro de la app, elegí <strong>Estado de la instalación → Datos de demostración → Ver plan de carga</strong>. Comprobá el destino y el estado inicial de <strong>0 de 120</strong>.</li>
               <li><strong>Confirmá la carga.</strong> Confirmá que <code>PED</code> es exclusivo para la demo y autorizá la creación de los 120 ítems sintéticos. Elegí <strong>Cargar datos</strong>. La carga establece el rol <code>ADMIN</code> de la app para la cuenta operadora.</li>
               <li><strong>Esperá la publicación.</strong> Usá <strong>Actualizar estado</strong> mientras Forge guarda el modelo. Cuando veas <strong>Carga completa · 120 de 120 ítems vinculados</strong>, comprobá el total en la lista nativa de Jira. Si se interrumpe un lote, actualizá el estado y elegí <strong>Reanudar carga</strong> con la misma cuenta.</li>
             </ol>
             <p class="references"><a href="https://support.atlassian.com/jira-software-cloud/docs/manage-how-people-access-your-team-managed-project/">Acceso y roles Jira</a> · <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/010-release/plan.md#perfil-de-evaluación">Configuración de evaluación</a></p>
+          </section>
+
+          <section id="es-panel">
+            <h2>Ingresá al panel principal</h2>
+            <ol class="entry-path" aria-label="Ruta al panel principal de Control Tower X">
+              <li>Jira<span aria-hidden="true">→</span></li>
+              <li>Espacios o proyectos<span aria-hidden="true">→</span></li>
+              <li>PED<span aria-hidden="true">→</span></li>
+              <li>Control Tower X<span aria-hidden="true">→</span></li>
+              <li>Vista general</li>
+            </ol>
+            <ol>
+              <li><strong>Encontrá el proyecto en Jira.</strong> En la barra izquierda, abrí <strong>Espacio</strong> o <strong>Proyectos</strong> y seleccioná <strong>Patagonia Energy Development Demo</strong>. También podés usar <strong>Buscar</strong> con el nombre o la clave <code>PED</code>. Comprobá el nombre arriba del proyecto.</li>
+              <li><strong>Abrí la app desde las pestañas del proyecto.</strong> En la fila donde aparecen <strong>Resumen</strong> y <strong>Tablero</strong>, elegí <strong>Control Tower X</strong>. En la versión de pruebas vas a ver <strong>Control Tower X Entorno de ensayo</strong>. Si la ventana es angosta, buscá la app en el menú de pestañas adicionales al final de la fila, que puede aparecer como <span lang="en">more tabs</span>.</li>
+              <li><strong>Elegí Vista general.</strong> Ese es el panel principal de la app. <strong>Resumen</strong> muestra la actividad de las tareas de Jira. <strong>Vista general</strong> muestra el avance, las alertas de suministro y su impacto. En Patagonia, buscá <strong>Demora del suministro A-17</strong> y elegí <strong>Ver cadena de impacto</strong> para ver las tareas afectadas.</li>
+            </ol>
+            <dl class="guide-facts">
+              <div><dt>Vista general</dt><dd>Panel principal. Muestra el avance, los hitos, las alertas y qué trabajo puede verse afectado por un imprevisto.</dd></div>
+              <div><dt>Explorar proyecto</dt><dd>Permite recorrer tareas, envíos, activos y contratistas. Abrí un registro para consultar sus fuentes y relaciones.</dd></div>
+              <div><dt>Futuros</dt><dd>Permite simular y comparar alternativas de plazo y costo. Para iniciar una corrida, la app exige el rol <code>PLANNER</code>.</dd></div>
+              <div><dt>Decisiones</dt><dd>Permite proponer, revisar o confirmar una acción correctiva en Jira según el rol de cada cuenta.</dd></div>
+              <div><dt>Estado de la instalación</dt><dd>Se despliega debajo de las vistas de la app. Ahí podés comprobar la conexión, actualizar el estado de las integraciones o revisar la carga de los datos de demo.</dd></div>
+            </dl>
+            <aside class="note">
+              <h3>Si falta la pestaña o la alerta</h3>
+              <p>Si ves <code>PED</code> y falta la pestaña, revisá el menú de pestañas adicionales y pedile al administrador que confirme la instalación en ese sitio. Si abrís la app y falta A-17, comprobá que <strong>Datos de demostración</strong> muestre <strong>120 de 120 ítems vinculados</strong> y que tu cuenta vea los datos del proyecto. <strong>Operativa</strong> indica que la app está conectada.</p>
+            </aside>
+            <p class="references"><a href="https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-project-page/">Cómo Forge agrega una pestaña al proyecto Jira</a></p>
+          </section>
+
+          <section id="es-tecnologias">
+            <h2>Qué hace cada tecnología de Atlassian</h2>
+            <p>En Patagonia, Jira guarda las tareas, Forge ejecuta la app y los cálculos de Futuros, y Rovo permite preguntarle a Agent X por la evidencia publicada.</p>
+            <dl class="guide-facts">
+              <div><dt>Administración de Atlassian</dt><dd>La usan los administradores del sitio para invitar personas, conceder acceso a Jira y gestionar las apps conectadas. Tu rol en <code>PED</code> lo asigna el administrador del proyecto. <a href="https://support.atlassian.com/user-management/docs/invite-a-user/">Gestionar el acceso</a></dd></div>
+              <div><dt>Jira Cloud</dt><dd>Es donde el equipo lleva sus proyectos, tareas y permisos. Control Tower X consulta la evidencia del proyecto y crea aquí el correctivo aprobado con los permisos de la cuenta activa.</dd></div>
+              <div><dt>Atlassian Forge</dt><dd>Es la plataforma donde Atlassian aloja Control Tower X. El desarrollador publica versiones de prueba (<strong>staging</strong>) y de distribución (<strong>producción</strong>). El administrador del sitio instala una versión en Jira. <a href="https://developer.atlassian.com/platform/forge/">Documentación de Forge</a></dd></div>
+              <div><dt>Forge Custom UI y Bridge</dt><dd>Custom UI es la pantalla de la app dentro del proyecto Jira. Bridge envía a Forge las solicitudes que hacés desde esa pantalla. Las funciones de servidor, llamadas <em>resolvers</em>, verifican la cuenta, el proyecto y los permisos. Después usan la API de Jira para leer o modificar las tareas autorizadas. <a href="https://developer.atlassian.com/platform/forge/apis-reference/ui-api-bridge/bridge/">Forge Bridge</a> · <a href="https://developer.atlassian.com/platform/forge/runtime-reference/forge-resolver/">Resolvers</a></dd></div>
+              <div><dt>Forge SQL</dt><dd>Es la base de datos de la app para cada instalación. Guarda las copias del proyecto, las simulaciones, los roles, las propuestas y el registro de aprobación. Las tareas a las que apuntan esos registros están en Jira. <a href="https://developer.atlassian.com/platform/forge/storage-reference/sql/">Forge SQL</a></dd></div>
+              <div><dt>Forge Async Events</dt><dd>Es la cola de trabajos en segundo plano. Cuando iniciás una simulación, Futuros procesa las muestras por lotes y publica un resultado al completar la corrida. Podés consultar el avance desde la app. <a href="https://developer.atlassian.com/platform/forge/runtime-reference/async-events-api/">Async Events</a></dd></div>
+              <div><dt>Atlassian Rovo y Agent X</dt><dd>Rovo aporta el chat. Agent X es el asistente de Control Tower X que podés abrir desde la app si Rovo está disponible. Lee la evidencia visible para tu cuenta y cita las tareas de Jira o los resultados publicados. Los números los calcula Futuros. <a href="https://support.atlassian.com/organization-administration/docs/manage-rovo-access/">Gestionar el acceso a Rovo</a></dd></div>
+            </dl>
+            <details class="technology-details">
+              <summary>Integraciones opcionales de Atlassian</summary>
+              <p>Estas capacidades aparecen como opciones en la app. La demo distribuida usa el recorrido de Jira, Forge y Rovo descripto arriba. Cada opción requiere su propia configuración y permisos para poder usarse.</p>
+              <dl class="guide-facts">
+                <div><dt>Confluence</dt><dd>Es un espacio para documentación del equipo, como planes, procedimientos y notas técnicas. La integración configurada puede leer páginas autorizadas como evidencia adicional.</dd></div>
+                <div><dt>Jira Service Management</dt><dd>Es una mesa de servicio para solicitudes e incidentes. El perfil opcional puede consultar un incidente de seguridad o ambiente autorizado y vinculado al proyecto.</dd></div>
+                <div><dt>Assets</dt><dd>Es un inventario de equipos y otros objetos, como un equipo de izaje y sus atributos. El perfil opcional puede consultar un objeto autorizado.</dd></div>
+                <div><dt>Rovo MCP</dt><dd>Permite ofrecer acciones seleccionadas de la app como herramientas a un cliente externo autorizado. El Agent X de este recorrido se usa en Rovo Chat.</dd></div>
+                <div><dt>Teamwork Graph</dt><dd>Permite consultar relaciones entre registros de Atlassian, por ejemplo entre una tarea de Jira y un objetivo de la organización.</dd></div>
+                <div><dt>Rovo Skills</dt><dd>Son instrucciones y recursos reutilizables que pueden orientar a un agente de Rovo en una tarea específica.</dd></div>
+              </dl>
+              <p class="references"><a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/specs/008-rovo-integrations/plan.md">Matriz de integraciones y fuentes de Atlassian</a></p>
+            </details>
+            <p class="references">La pantalla de la app se construye con React y TypeScript y se empaqueta con Vite. Node.js ejecuta la lógica del servidor dentro de Forge. El desarrollador usa Forge CLI y Developer Console para publicar y supervisar versiones. <a href="https://github.com/cristiancazon/codegeist-control-tower-x/blob/main/docs/architecture/ARQUITECTURA.md">Arquitectura y herramientas de desarrollo</a></p>
           </section>
 
           <section id="es-trazabilidad">
