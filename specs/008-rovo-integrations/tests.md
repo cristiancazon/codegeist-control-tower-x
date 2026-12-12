@@ -1,5 +1,7 @@
 # SDD-008 · Integraciones y capacidades · pruebas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Preparación
 
 Ejecutar pruebas de matrices de capacidad, valores deshabilitados, mapeo de errores y filtrado de procedencia. Probar individualmente cada opción con una cuenta autorizada según el requisito oficial. Registrar entorno y estado real.

@@ -1,5 +1,7 @@
 # SDD-002 · Datos y fixtures
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Crear el modelo relacional Forge y un seed determinista de Patagonia Energy Development con procedencia, sincronización y protección de cambios.

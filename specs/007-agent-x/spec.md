@@ -1,5 +1,7 @@
 # SDD-007 · Agent X
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Configurar un agente Rovo nativo capaz de revisar el proyecto, explicar A-17 e interpretar resultados de corridas Futuros autorizadas.

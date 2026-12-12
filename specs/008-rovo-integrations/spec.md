@@ -1,5 +1,7 @@
 # SDD-008 · Integraciones y capacidades
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Determinar qué integraciones puede ejecutar el sitio y demostrar únicamente las verificadas, con degradación del flujo principal.

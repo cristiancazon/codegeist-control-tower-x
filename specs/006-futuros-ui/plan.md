@@ -1,5 +1,7 @@
 # SDD-006 · Interfaz Futuros · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-005. Consumir errores, valores de estado y resultados documentados en los contratos del motor.

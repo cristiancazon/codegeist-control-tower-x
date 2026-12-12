@@ -1,5 +1,7 @@
 # Control Tower X privacy notice
 
+<img src="docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 Effective November 29, 2026.
 
 ## Scope

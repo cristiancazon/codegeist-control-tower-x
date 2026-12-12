@@ -1,5 +1,7 @@
 # SDD-007 · Agent X · pruebas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Preparación
 
 Ejecutar pruebas de contrato de funciones, prompt de referencia, autorización, source filtering y salida tipada. Instalar módulos verificados y realizar cada consulta crítica como los perfiles elegibles y revocados.

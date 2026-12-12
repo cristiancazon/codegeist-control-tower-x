@@ -1,5 +1,7 @@
 # SDD-009 · Decisiones y acción correctiva
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Transformar la recomendación asociada a A-17 en una acción correctiva Jira después de una aprobación humana trazable.

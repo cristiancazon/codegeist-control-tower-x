@@ -1,5 +1,7 @@
 # SDD-005 · Motor Futuros · pruebas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Preparación
 
 Ejecutar los oráculos de §13 con reloj y semilla fijados. Usar arrays conocidos para estadísticos y pruebas de entrega fuera de orden. Validar los resultados del dataset completo en Jira development. Ejecutar el protocolo de capacidad en Forge staging.

@@ -1,5 +1,7 @@
 # Registro de decisiones arquitectónicas
 
+<img src="../branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 | ADR | Estado | Decisión y consecuencia | Verificación |
 |---|---|---|---|
 | ADR-001 | Aprobada a nivel de diseño | Forge hospedado y Custom UI en proyecto Jira. Validar distribución y scopes en sitio real | SDD-001 / AC001-05 |

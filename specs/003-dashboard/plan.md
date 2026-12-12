@@ -1,5 +1,7 @@
 # SDD-003 · Overview · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-002 con fixtures y política de permisos. Contratos de servicios documentados.

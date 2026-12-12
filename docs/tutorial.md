@@ -1,5 +1,7 @@
 # Control Tower X · Guía de usuario
 
+<img src="branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 **Jira Cloud** es la aplicación web de Atlassian donde un equipo registra tareas y sigue su estado. Cada tarea es un ítem que pertenece a un proyecto, también llamado **espacio** en Jira. Por ejemplo, `PED-48` identifica la tarea de recepción del kit A-17 en el espacio `PED` de la demo. [Qué es un ítem de trabajo de Jira](https://support.atlassian.com/jira-software-cloud/docs/what-is-a-work-item/)
 
 **Control Tower X** se abre dentro de ese espacio y relaciona las tareas con envíos, equipos y contratistas. En **Patagonia Energy Development**, un proyecto ficticio, vas a seguir el atraso del envío A-17, comparar escenarios con Futuros, consultar la evidencia en Agent X y registrar un correctivo con aprobación de otra cuenta. Usá un sitio de prueba y los datos sintéticos de la app.

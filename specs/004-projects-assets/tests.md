@@ -1,5 +1,7 @@
 # SDD-004 · Proyectos, activos y operaciones · pruebas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Preparación
 
 Probar DTO de resúmenes, filtrado, paginación, fecha, fuentes parciales y denegaciones. Consultar Jira como usuarios de distintos perfiles. Activar otras fuentes únicamente cuando sus accesos estén validados.

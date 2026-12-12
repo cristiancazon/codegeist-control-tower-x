@@ -1,5 +1,7 @@
 # Prompt inicial para Codex
 
+<img src="../branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ```text
 Iniciá SDD-001 Foundations de Control Tower X. Leé AGENTS.md, README.md,
 CONTROL_TOWER_X_MASTER_PLAN.md y los cinco archivos en specs/001-foundation/.

@@ -1,5 +1,7 @@
 # SDD-004 · Proyectos, activos y operaciones
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Permitir inspeccionar dependencias, recursos, contratistas, logística, eventos HSE, costes y referencias en el contexto de un proyecto autorizado.

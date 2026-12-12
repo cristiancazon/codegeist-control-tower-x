@@ -1,5 +1,7 @@
 # SDD-006 · Interfaz Futuros
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Editar escenarios versionados y comparar predicciones reales, evidencia y contrapartidas con una UX accesible.

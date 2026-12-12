@@ -1,5 +1,7 @@
 # Control Tower X · Codegeist submission draft
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Product description
 
 Control Tower X is a Jira app for project controls in energy megaprojects. It connects a delayed shipment to the affected lifting equipment, contractor, installation and commissioning work. The Patagonia Energy Development demonstration uses synthetic data and Jira work items on a dedicated test project.

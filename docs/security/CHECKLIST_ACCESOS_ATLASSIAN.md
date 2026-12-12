@@ -1,5 +1,7 @@
 # Checklist de accesos Atlassian
 
+<img src="../branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 El alcance obligatorio para el recorrido completo es Jira Cloud con la app Forge instalada, Rovo disponible para los dos usuarios de prueba y un proyecto reservado para datos sintéticos. Usá la [sección 8 del plan maestro](../../CONTROL_TOWER_X_MASTER_PLAN.md#8-accesos-y-configuración-de-atlassian) para endpoints, scopes, comandos de despliegue y criterios de conectividad.
 
 ## Obligatorios

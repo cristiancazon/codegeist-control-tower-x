@@ -1,5 +1,7 @@
 # SDD-009 · Decisiones y acción correctiva · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-006 y SDD-007. Proyecto Jira dedicado, tipos y campos validados, y cuentas solicitante y aprobadora distintas con roles y ACL definidos.

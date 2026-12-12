@@ -1,5 +1,7 @@
 # SDD-004 · Proyectos, activos y operaciones · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-002 y contrato de fuentes. Para lectores opcionales comprobar las capacidades del sitio antes de conectarlos.

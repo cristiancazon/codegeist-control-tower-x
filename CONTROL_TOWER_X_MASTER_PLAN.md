@@ -1,5 +1,7 @@
 # Control Tower X · Especificación maestra
 
+<img src="docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 **Versión 1.0 · 24 de noviembre de 2026 · Documento de implementación SDD**
 
 Control Tower X reúne el estado operativo de un megaproyecto energético en Jira, simula el impacto de cambios con Futuros y permite que Agent X explique resultados con evidencia. El recorrido de Codegeist usa datos sintéticos de Patagonia Energy Development y termina en un correctivo Jira con aprobación de una segunda persona.

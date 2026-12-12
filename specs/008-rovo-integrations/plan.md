@@ -1,5 +1,7 @@
 # SDD-008 · Integraciones y capacidades · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-007 para handoff y autenticación. Cada integración requiere acceso, documentación, permisos y revisión del uso elegible.

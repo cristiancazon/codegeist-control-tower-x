@@ -1,5 +1,7 @@
 # SDD-006 · Interfaz Futuros · pruebas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Preparación
 
 Probar flujos y validaciones de UI con DTO validados. Ejecutar prueba de concurrencia de ediciones y accesibilidad. Usar instalación Forge con al menos un VIEWER y un PLANNER y datos de A-17.

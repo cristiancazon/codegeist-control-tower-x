@@ -1,5 +1,7 @@
 # SDD-002 · Datos y fixtures · pruebas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Preparación
 
 Ejecutar corpus reproducible, validaciones, comprobación de grafo, pruebas de repositorios y simulación de interrupciones. Aplicar migraciones y seed por una cuenta ADMIN autorizada. Confirmar lecturas Jira por usuario y smoke de la segunda instalación.

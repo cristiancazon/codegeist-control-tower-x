@@ -1,5 +1,7 @@
 # SDD-010 · Release y hackathon · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-003, SDD-004 y SDD-009 cerrados. SDD-008 aporta únicamente opciones verificadas. §8 aporta permisos y §11 fechas oficiales.

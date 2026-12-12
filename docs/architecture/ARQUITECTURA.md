@@ -1,5 +1,7 @@
 # Arquitectura de implementación
 
+<img src="../branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 El [plan maestro, §§3–6 y 9](../../CONTROL_TOWER_X_MASTER_PLAN.md) contiene los contratos, el esquema relacional y los límites de autorización. Este mapa indica dónde se verifica cada interfaz.
 
 ```mermaid

@@ -1,5 +1,7 @@
 # Control Tower X
 
+<img src="docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 [English](#english) · [Español](#español)
 
 ## English

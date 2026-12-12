@@ -1,5 +1,7 @@
 # SDD-005 · Motor Futuros
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Calcular predicciones estadísticamente defendibles y reproducibles para cronograma, costes y variables operativas, con comparaciones de S0/S1/S2 en Forge.

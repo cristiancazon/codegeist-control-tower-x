@@ -1,5 +1,7 @@
 # SDD-001 · Fundaciones · pruebas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Preparación
 
 Fijar CLI, Node y lockfile. Ejecutar lint, comprobación de tipos, test y build sin secretos. Usar una instalación Jira de development con usuario autorizado, una segunda cuenta de prueba y un proyecto conocido.

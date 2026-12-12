@@ -1,5 +1,7 @@
 # SDD-003 · Overview · pruebas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Preparación
 
 Cargar vistas con estado completo, parcial, vacío y denegado. Ejecutar pruebas de accesibilidad con fixtures. Abrir Overview en la instalación con seed, medir latencia y validar vínculos reales de Jira.

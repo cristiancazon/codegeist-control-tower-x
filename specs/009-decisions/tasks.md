@@ -1,5 +1,7 @@
 # SDD-009 · Decisiones y acción correctiva · tareas
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 Cada tarea entrega código y evidencia en la etapa de implementación. Mantener las tareas pendientes hasta demostrar los criterios.
 
 ### T009-01 · Propuesta vinculada

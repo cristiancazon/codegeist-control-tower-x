@@ -1,5 +1,7 @@
 # SDD-002 · Datos y fixtures · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-001. Sitio aislado, proyecto destino confirmado y autorización de bootstrap para las escrituras de fixtures.

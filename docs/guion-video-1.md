@@ -1,5 +1,7 @@
 # Guion video 1 · Presentación de Control Tower X
 
+<img src="branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 **Duración objetivo del corte final** · 4 minutos y 50 segundos. **Formato** · Grabación de Control Tower X funcionando dentro de Jira, con voz en español y texto en inglés por escena para preparar los subtítulos. El tiempo de cada bloque incluye los clics y las pausas. Las instrucciones de pantalla quedan fuera de la locución. [Reglas de Codegeist](https://codegeist2026.devpost.com/rules)
 
 La demo recorre dos ejemplos del proyecto ficticio Patagonia. En el primero, un atraso de **A-17** afecta el montaje y se evalúa a **CON-08** como proveedor alternativo. En el segundo, el planificador crea su propia variante con **10 días de atraso** y la compara con el plan base.

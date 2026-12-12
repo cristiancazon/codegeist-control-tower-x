@@ -1,5 +1,7 @@
 # SDD-007 · Agent X · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-004, SDD-005, sitio Rovo y manifiesto documentado. El handoff de SDD-006 se integra cuando esté disponible.

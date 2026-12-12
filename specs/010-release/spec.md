@@ -1,5 +1,7 @@
 # SDD-010 · Release y hackathon
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Empaquetar una versión instalable por jurado, documentar el recorrido real y preparar los materiales del envío según las bases verificadas.

@@ -1,5 +1,7 @@
 # SDD-003 · Overview
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Mostrar estado y procedencia de Patagonia Energy Development y permitir navegar desde una alerta de suministros hasta la cadena A-17.

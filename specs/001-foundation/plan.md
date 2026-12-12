@@ -1,5 +1,7 @@
 # SDD-001 · Fundaciones · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 Accesos obligatorios de §8 para el humo. La verificación local puede avanzar con los prerequisitos de instalación identificados.

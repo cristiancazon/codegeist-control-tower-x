@@ -1,5 +1,7 @@
 # SDD-007 · Agent X · aceptación
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 Deben aprobarse todos los criterios aplicables. El resultado por entorno se registra con revisión, hora, credencial identificada por rol y evidencia saneada.
 
 ### AC007-01

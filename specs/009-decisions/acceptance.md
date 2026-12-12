@@ -1,5 +1,7 @@
 # SDD-009 · Decisiones y acción correctiva · aceptación
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 Deben aprobarse todos los criterios aplicables. El resultado por entorno se registra con revisión, hora, credencial identificada por rol y evidencia saneada.
 
 ### AC009-01

@@ -1,5 +1,7 @@
 # SDD-001 · Fundaciones
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Resultado
 
 Instalar en development una página de Jira que identifica de forma comprobable el proyecto y llama a un resolver Forge desde React TypeScript.

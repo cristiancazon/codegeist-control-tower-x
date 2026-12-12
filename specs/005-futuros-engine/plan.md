@@ -1,5 +1,7 @@
 # SDD-005 · Motor Futuros · plan técnico
 
+<img src="../../docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Dependencias
 
 SDD-002. Revisar esquema de escenarios, grafo, fuentes y política de acceso a snapshot.

@@ -1,5 +1,7 @@
 # AGENTS.md — Control Tower X
 
+<img src="docs/branding/control-tower-x-logo.png" alt="Control Tower X" width="240">
+
 ## Fuente de verdad y ejecución
 
 - Lee `CONTROL_TOWER_X_MASTER_PLAN.md`, el README y los cinco documentos de la especificación activa antes de cambiar archivos. Confirma dependencias y evidencia. Respeta el orden SDD y documenta cualquier cambio acordado en alcance o contrato.
